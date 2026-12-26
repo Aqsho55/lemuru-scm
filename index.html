@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KerjaPintar — Lemuru SCM (21 Modul) | PPN Pengambengan</title>
+  <title>KerjaPintar — Lemuru SCM | PPN Pengambengan</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -128,7 +128,7 @@
         </div>
         <div>
           <h1 class="font-extrabold text-sm tracking-tight leading-tight text-slate-900 dark:text-white">KerjaPintar</h1>
-          <p class="text-[11px] font-bold bg-gradient-to-r from-sky-600 to-teal-500 dark:from-sky-400 dark:to-teal-300 bg-clip-text text-transparent">Lemuru SCM • 21 Modul</p>
+          <p class="text-[11px] font-bold bg-gradient-to-r from-sky-600 to-teal-500 dark:from-sky-400 dark:to-teal-300 bg-clip-text text-transparent">Lemuru SCM</p>
         </div>
       </div>
       <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -335,10 +335,7 @@
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold backdrop-blur">
                 <i data-lucide="map-pin" class="w-3 h-3"></i> PPN Pengambengan, Jembrana, Bali • Jan–Feb 2027
               </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">KerjaPintar — Lemuru SCM (21 Modul)</h2>
-              <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                Workspace skripsi lengkap: Catatan Cepat, Kalender &amp; Pengingat Jadwal, BEP, Risk Register, Galeri GPS, FSCN Q1–Q56, AHP (RI=1,12), Template Surat FKP Unud, Arsip IndexedDB, hingga Simulasi Sidang AI.
-              </p>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">KerjaPintar — Lemuru SCM</h2>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="switchTab('calendar')" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors flex items-center gap-1.5 shadow">
@@ -899,6 +896,158 @@
     </main>
   </div>
 
+  <!-- Layar Kunci Password (Video Asli + Interactive Hover & Typing Motion) -->
+  <style>
+    @keyframes cardFade {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes typePulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { transform: scale(1.015); box-shadow: 0 0 16px 2px rgba(56, 189, 248, 0.35); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .real-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.72) contrast(1.05);
+    }
+
+    /* Kotak Login dengan Efek Hover Warna & Glow */
+    .clean-card {
+      animation: cardFade 0.6s ease forwards;
+      background: rgba(10, 20, 38, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s ease,
+                  border-color 0.35s ease,
+                  background-color 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cahaya gradasi tipis yang mengikuti kursor di dalam kotak */
+    .clean-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(56, 189, 248, 0.20),
+        rgba(20, 184, 166, 0.08) 40%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .clean-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(10, 24, 46, 0.68);
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.65),
+                  0 0 28px rgba(14, 165, 233, 0.28);
+    }
+
+    .clean-card:hover::before {
+      opacity: 1;
+    }
+
+    .clean-card.shake {
+      animation: shakeErr 0.35s ease;
+    }
+
+    /* Efek bergerak saat mengetik password */
+    .pass-typing {
+      animation: typePulse 0.28s ease-out;
+      border-color: rgba(56, 189, 248, 0.85) !important;
+    }
+
+    /* Efek tombol masuk hidup */
+    .btn-masuk {
+      background: linear-gradient(90deg, #0284c7, #0ea5e9, #14b8a6, #0284c7);
+      background-size: 250% 100%;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background-position 0.6s ease;
+    }
+    .btn-masuk:hover {
+      background-position: 100% 0%;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.55);
+    }
+    .btn-masuk:active {
+      transform: scale(0.98);
+    }
+
+    .lock-fade-out {
+      opacity: 0 !important;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="lockScreen" class="no-print fixed inset-0 z-[9999] overflow-hidden flex items-center justify-center p-4 bg-slate-950">
+    <!-- Video Asli dari folder lokal -->
+    <video autoplay muted loop playsinline class="real-bg-video">
+      <source src="bg-laut.mp4" type="video/mp4" />
+    </video>
+
+    <!-- Overlay gelap halus supaya teks tetap jelas -->
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/25 via-slate-950/35 to-slate-950/65 pointer-events-none"></div>
+
+    <!-- Kartu Login Minimalis & Interaktif -->
+    <div id="lockCard" class="clean-card relative z-10 w-full max-w-[360px] rounded-2xl p-7 text-left space-y-5">
+      <div class="relative z-10 space-y-1.5">
+        <p class="text-[11px] font-medium tracking-widest uppercase text-sky-300/90">
+          PPN Pengambengan · Bali
+        </p>
+        <h2 class="text-white font-semibold text-2xl tracking-tight leading-snug">
+          Selamat datang di KerjaPintar
+        </h2>
+        <p class="text-slate-300/85 text-xs">
+          Silakan masukkan kata sandi untuk melanjutkan ke ruang kerja.
+        </p>
+      </div>
+
+      <div class="relative z-10 space-y-3">
+        <div class="relative">
+          <input id="passInput" type="password" placeholder="Kata sandi"
+            oninput="efekKetik(this)"
+            onkeydown="if(event.key==='Enter')cekPassword()"
+            class="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-slate-950/60 border border-white/15 text-white text-sm placeholder:text-slate-400 outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-all duration-200" />
+          <button type="button" onclick="togglePass()" title="Lihat/Sembunyikan"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-300 transition text-xs">
+            👁
+          </button>
+        </div>
+
+        <p id="passError" class="text-rose-400 text-xs hidden">Kata sandi tidak sesuai, silakan coba lagi.</p>
+
+        <button onclick="cekPassword()"
+          class="btn-masuk w-full py-2.5 rounded-lg text-white font-medium text-sm">
+          Masuk
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'kerjapintar_lemuru_scm_v21';
     const IDB_NAME = 'KerjaPintarFileVault_v2';
@@ -1447,6 +1596,56 @@
       if (st) st.textContent = ok ? 'IndexedDB Aktif (Kapasitas Besar)' : 'Mode Fallback localStorage';
       renderAll();
     });
+
+    // Lock Screen Password Logic
+    const PASSWORD_RAHASIA = "lemuru2027";
+
+    // Efek cahaya warna mengikuti posisi kursor di dalam kotak
+    const lockCardEl = document.getElementById("lockCard");
+    if (lockCardEl) {
+      lockCardEl.addEventListener("mousemove", (e) => {
+        const rect = lockCardEl.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        lockCardEl.style.setProperty("--mouse-x", `${x}px`);
+        lockCardEl.style.setProperty("--mouse-y", `${y}px`);
+      });
+    }
+
+    // Efek bergerak halus setiap kali mengetik password
+    function efekKetik(el) {
+      el.classList.remove("pass-typing");
+      void el.offsetWidth;
+      el.classList.add("pass-typing");
+    }
+
+    function togglePass() {
+      const inp = document.getElementById("passInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function cekPassword() {
+      const input = document.getElementById("passInput").value;
+      const err = document.getElementById("passError");
+      const card = document.getElementById("lockCard");
+      const screen = document.getElementById("lockScreen");
+
+      if (input === PASSWORD_RAHASIA) {
+        sessionStorage.setItem("lemuru_unlocked", "true");
+        screen.classList.add("lock-fade-out");
+        setTimeout(() => { screen.style.display = "none"; }, 450);
+      } else {
+        err.classList.remove("hidden");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        document.getElementById("passInput").select();
+      }
+    }
+
+    if (sessionStorage.getItem("lemuru_unlocked") === "true") {
+      document.getElementById("lockScreen").style.display = "none";
+    }
   </script>
 </body>
 </html>
