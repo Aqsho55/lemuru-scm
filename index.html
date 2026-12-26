@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KerjaPintar — Lemuru SCM (21 Modul) | PPN Pengambengan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            serif: ['"Times New Roman"', 'Times', 'serif'],
+          },
+          colors: {
+            ocean: {
+              950: '#0B132B',
+              900: '#0F172A',
+              800: '#1E293B',
+              500: '#0EA5E9',
+              teal: '#14B8A6',
+            },
+            unud: {
+              blue: '#0f2d5e',
+              accent: '#0ea5e9',
+              teal: '#14b8a6',
+              gold: '#eab308',
+              soft: '#f0f9ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Plus Jakarta Sans & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-image: radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.06), transparent 35%),
+                        radial-gradient(circle at 85% 90%, rgba(20, 184, 166, 0.06), transparent 35%);
+      background-attachment: fixed;
+    }
+    .dark body {
+      background-color: #0B132B;
+      background-image: radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.12), transparent 38%),
+                        radial-gradient(circle at 85% 90%, rgba(20, 184, 166, 0.10), transparent 38%);
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(14, 165, 233, 0.38);
+      box-shadow: 0 10px 28px -10px rgba(15, 45, 94, 0.12);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.14);
+    }
+    .dark .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+    }
+    .academic-preview { font-family: 'Times New Roman', Times, serif; }
+    table tbody tr:nth-child(even) { background-color: rgba(248, 250, 252, 0.7); }
+    .dark table tbody tr:nth-child(even) { background-color: rgba(30, 41, 59, 0.32); }
+    table tbody tr:hover { background-color: rgba(14, 165, 233, 0.06); }
+    .dark table tbody tr:hover { background-color: rgba(14, 165, 233, 0.10); }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0EA5E9 !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.32); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(14, 165, 233, 0.58); }
+
+    @media print {
+      @page { size: A4; margin: 16mm 16mm 16mm 20mm; }
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      body[data-print-mode="executive"] #print-executive-summary { display: block !important; }
+      body[data-print-mode="executive"] #print-pedoman-fkp { display: none !important; }
+      body[data-print-mode="pedoman"] #print-pedoman-fkp { display: block !important; }
+      body[data-print-mode="pedoman"] #print-executive-summary { display: none !important; }
+      main { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body data-print-mode="executive" class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Hidden File Input for JSON Restore -->
+  <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importJSONBackup(event)" />
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="no-print fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white/90 dark:bg-ocean-900/90 backdrop-blur-xl border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 shadow-xl lg:shadow-none">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-unud-blue via-ocean-500 to-ocean-teal text-white flex items-center justify-center shadow-lg shadow-sky-500/25">
+          <i data-lucide="fish" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm tracking-tight leading-tight text-slate-900 dark:text-white">KerjaPintar</h1>
+          <p class="text-[11px] font-bold bg-gradient-to-r from-sky-600 to-teal-500 dark:from-sky-400 dark:to-teal-300 bg-clip-text text-transparent">Lemuru SCM • 21 Modul</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Researcher Badge -->
+    <div class="px-4 py-3 bg-blue-50/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+      <p class="text-xs font-bold text-slate-900 dark:text-white truncate">Aqsho Dzukrona Pringgoharyono</p>
+      <p class="text-[11px] text-slate-600 dark:text-slate-400">NIM 2313521068 • Prodi MSP, FKP Unud</p>
+      <div class="mt-2 flex items-center justify-between gap-1.5">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Auto-Save
+        </span>
+        <span id="sidebar-net-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+          Online
+        </span>
+      </div>
+    </div>
+
+    <!-- Categorized Nav Links (21 Modul) -->
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-xs" id="nav-menu">
+      <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utama &amp; Analisis Inti</p>
+      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>1. Dashboard Penelitian</span>
+      </button>
+      <button data-tab="channels" onclick="switchTab('channels')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="git-branch" class="w-4 h-4 shrink-0"></i><span>2. Peta 5 Saluran (Editable)</span>
+      </button>
+      <button data-tab="fscn" onclick="switchTab('fscn')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i><span>3. Wawancara FSCN (Q1–Q56)</span>
+      </button>
+      <button data-tab="efficiency" onclick="switchTab('efficiency')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i><span>4. Efisiensi &amp; Fish Losses</span>
+      </button>
+      <button data-tab="bep" onclick="switchTab('bep')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="scale" class="w-4 h-4 shrink-0"></i><span>5. Kalkulator BEP &amp; Titik Rugi</span>
+      </button>
+      <button data-tab="sensitivity" onclick="switchTab('sensitivity')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i><span>6. Sensitivitas &amp; What-If</span>
+      </button>
+      <button data-tab="ahp" onclick="switchTab('ahp')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="network" class="w-4 h-4 shrink-0"></i><span>7. Simulasi Matriks AHP</span>
+      </button>
+      <button data-tab="risk" onclick="switchTab('risk')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i><span>8. Risk Register Lemuru</span>
+      </button>
+
+      <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Catatan, Kalender &amp; Lapangan</p>
+      <button data-tab="gallery" onclick="switchTab('gallery')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="camera" class="w-4 h-4 shrink-0"></i><span>9. Galeri &amp; GPS Lapangan</span>
+      </button>
+      <button data-tab="notes" onclick="switchTab('notes')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="sticky-note" class="w-4 h-4 shrink-0"></i><span>10. Catatan Cepat (Notes)</span>
+      </button>
+      <button data-tab="calendar" onclick="switchTab('calendar')" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <span class="flex items-center gap-2.5"><i data-lucide="bell-ring" class="w-4 h-4 shrink-0"></i><span>11. Kalender &amp; Pengingat</span></span>
+        <span id="sidebar-cal-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>
+      </button>
+      <button data-tab="timeline" onclick="switchTab('timeline')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="calendar-check-2" class="w-4 h-4 shrink-0"></i><span>12. Timeline (Jan–Feb '27)</span>
+      </button>
+      <button data-tab="quickentry" onclick="switchTab('quickentry')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i><span>20. Quick-Entry &amp; Offline</span>
+      </button>
+
+      <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Penulisan, Arsip &amp; AI</p>
+      <button data-tab="bimbingan" onclick="switchTab('bimbingan')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="award" class="w-4 h-4 shrink-0"></i><span>13. Log Bimbingan &amp; Seminar</span>
+      </button>
+      <button data-tab="coding" onclick="switchTab('coding')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="tags" class="w-4 h-4 shrink-0"></i><span>14. Quick Coding Transkrip</span>
+      </button>
+      <button data-tab="bab4ppt" onclick="switchTab('bab4ppt')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="presentation" class="w-4 h-4 shrink-0"></i><span>15. Generator Bab IV &amp; PPT</span>
+      </button>
+      <button data-tab="letters" onclick="switchTab('letters')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="file-signature" class="w-4 h-4 shrink-0"></i><span>16. Template Surat FKP Unud</span>
+      </button>
+      <button data-tab="pedoman" onclick="switchTab('pedoman')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i><span>17. Panduan Skripsi FKP 2023</span>
+      </button>
+      <button data-tab="refs" onclick="switchTab('refs')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="quote" class="w-4 h-4 shrink-0"></i><span>18. Jurnal &amp; Word Counter</span>
+      </button>
+      <button data-tab="files" onclick="switchTab('files')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="folder-archive" class="w-4 h-4 shrink-0"></i><span>19. Penyimpan File (IDB)</span>
+      </button>
+      <button data-tab="ai" onclick="switchTab('ai')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-colors text-left">
+        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>21. AI &amp; Simulasi Sidang</span>
+      </button>
+    </nav>
+
+    <!-- Footer Reset / Theme Toggle -->
+    <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      <button onclick="resetAllData()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data
+      </button>
+      <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Ganti Tema">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header Bar -->
+    <header class="no-print sticky top-0 z-20 bg-white/80 dark:bg-ocean-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 id="header-title" class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Dashboard Penelitian</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Analisis Manajemen Rantai Pasok Ikan Lemuru (Sardinella lemuru Bleeker, 1853) di PPN Pengambengan, Bali</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="switchTab('calendar')" class="relative inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-900/40 text-slate-700 dark:text-slate-200 transition-colors" title="Kalender & Pengingat">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </button>
+        <button onclick="exportJSONBackup()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Backup JSON">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i><span class="hidden md:inline">Backup</span>
+        </button>
+        <button onclick="document.getElementById('json-import-input').click()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Restore JSON">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i><span class="hidden md:inline">Restore</span>
+        </button>
+        <button onclick="openPrintExecutiveSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-unud-blue to-sky-600 hover:from-blue-900 hover:to-sky-700 text-white shadow-md shadow-sky-900/20 transition-all" title="Cetak PDF Ringkasan A4">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Cetak PDF A4</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- In-App Today Reminder Banner -->
+    <div id="today-reminder-banner" class="no-print hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 text-amber-800 dark:text-amber-200 font-semibold">
+        <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600 animate-bounce shrink-0"></i>
+        <span id="today-reminder-text">Ada jadwal pengingat hari ini!</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('calendar')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold hover:bg-amber-600">Lihat Kalender</button>
+        <button onclick="document.getElementById('today-reminder-banner').classList.add('hidden')" class="p-1 text-amber-700 dark:text-amber-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+    <!-- Print-Only: Executive Summary A4 -->
+    <div id="print-executive-summary" class="print-only p-4 text-black academic-preview">
+      <div class="border-b-2 border-black pb-3 mb-4 text-center">
+        <h1 class="text-lg font-bold uppercase">Ringkasan Eksekutif Penelitian Skripsi</h1>
+        <p class="text-sm font-semibold mt-1">Analisis Manajemen Rantai Pasok Ikan Lemuru (<em>Sardinella lemuru</em> Bleeker, 1853) di PPN Pengambengan, Bali</p>
+        <p class="text-xs mt-1">Aqsho Dzukrona Pringgoharyono (NIM 2313521068) • Prodi MSP, FKP Universitas Udayana</p>
+      </div>
+      <div id="print-summary-body" class="space-y-4 text-xs"></div>
+    </div>
+
+    <!-- Print-Only: Pedoman & Checklist Skripsi FKP Unud 2023 A4 -->
+    <div id="print-pedoman-fkp" class="print-only p-2 text-black academic-preview">
+      <div class="border-b-2 border-[#0f2d5e] pb-2 mb-4">
+        <h1 class="text-xl font-bold text-[#0f2d5e] m-0">Panduan &amp; Checklist Skripsi FKP Unud (Edisi 2023)</h1>
+        <p class="text-xs text-slate-700 mt-1">Program Studi Manajemen Sumberdaya Perairan, Fakultas Kelautan dan Perikanan, Universitas Udayana</p>
+      </div>
+      <div class="space-y-4 text-[10pt] leading-snug">
+        <div>
+          <h2 class="font-bold text-sm text-[#0f2d5e] border-b border-slate-400 pb-1 mb-2">1. Aturan Format Penulisan Naskah</h2>
+          <table class="w-full border-collapse border border-slate-400 text-[9.5pt]">
+            <thead><tr class="bg-slate-200"><th class="border border-slate-400 p-1.5 text-left w-1/3">Komponen</th><th class="border border-slate-400 p-1.5 text-left">Ketentuan Standar FKP Unud (2023)</th></tr></thead>
+            <tbody>
+              <tr><td class="border border-slate-400 p-1.5 font-bold">Font Isi Naskah</td><td class="border border-slate-400 p-1.5">Times New Roman 12 pt (sumber tabel/gambar: 10 pt)</td></tr>
+              <tr><td class="border border-slate-400 p-1.5 font-bold">Spasi &amp; Perataan</td><td class="border border-slate-400 p-1.5">Spasi 1,5 • Justify (rata kiri-kanan)</td></tr>
+              <tr><td class="border border-slate-400 p-1.5 font-bold">Margin Halaman</td><td class="border border-slate-400 p-1.5">Kiri 4 cm • Atas 3 cm • Bawah 3 cm • Kanan 3 cm (Header/Footer 2 cm)</td></tr>
+              <tr><td class="border border-slate-400 p-1.5 font-bold">Kertas</td><td class="border border-slate-400 p-1.5">A4 80 gram putih polos</td></tr>
+              <tr><td class="border border-slate-400 p-1.5 font-bold">Abstrak &amp; Kata Kunci</td><td class="border border-slate-400 p-1.5">Bahasa Indonesia &amp; Inggris (<em>italic</em>), maks 250 kata, spasi 1, maks 5 kata kunci</td></tr>
+              <tr><td class="border border-slate-400 p-1.5 font-bold">Hardcover &amp; Pembatas</td><td class="border border-slate-400 p-1.5">Hardcover biru FKP logo emas 4,5×4,5 cm • Pembatas bab biru logo 9×9 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h2 class="font-bold text-sm text-[#0f2d5e] border-b border-slate-400 pb-1 mb-2">2. Checklist Syarat Skripsi</h2>
+          <div id="print-pedoman-checklist" class="space-y-3"></div>
+        </div>
+        <div>
+          <h2 class="font-bold text-sm text-[#0f2d5e] border-b border-slate-400 pb-1 mb-2">3. Formulir Resmi FKP Unud (1–32)</h2>
+          <p class="text-[9pt]">• <strong>Form 1–8:</strong> Usulan &amp; Ujian Proposal • <strong>Form 9–18:</strong> Penelitian &amp; Seminar Hasil • <strong>Form 19–32:</strong> Ujian Skripsi, Penilaian, Revisi &amp; Bebas Pustaka + <strong>Kartu 1</strong> (Bimbingan min 12×) &amp; <strong>Kartu 2</strong> (Kartu Seminar).</p>
+        </div>
+        <div class="pt-4 flex justify-between text-[9.5pt]">
+          <div><strong>Mahasiswa:</strong> Aqsho Dzukrona Pringgoharyono (2313521068)</div>
+          <div class="text-right"><strong>Tanggal Cetak:</strong> <span id="print-pedoman-date"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="no-print flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ================================================================= -->
+      <!-- 1. DASHBOARD PENELITIAN                                           -->
+      <!-- ================================================================= -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <div class="rounded-2xl bg-gradient-to-r from-unud-blue via-blue-800 to-cyan-700 text-white p-5 sm:p-6 shadow-lg relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold backdrop-blur">
+                <i data-lucide="map-pin" class="w-3 h-3"></i> PPN Pengambengan, Jembrana, Bali • Jan–Feb 2027
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">KerjaPintar — Lemuru SCM (21 Modul)</h2>
+              <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
+                Workspace skripsi lengkap: Catatan Cepat, Kalender &amp; Pengingat Jadwal, BEP, Risk Register, Galeri GPS, FSCN Q1–Q56, AHP (RI=1,12), Template Surat FKP Unud, Arsip IndexedDB, hingga Simulasi Sidang AI.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchTab('calendar')" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors flex items-center gap-1.5 shadow">
+                <i data-lucide="bell-ring" class="w-4 h-4"></i> Kalender &amp; Pengingat
+              </button>
+              <button onclick="switchTab('notes')" class="px-4 py-2.5 rounded-xl bg-white text-unud-blue text-xs font-bold hover:bg-blue-50 transition-colors flex items-center gap-1.5 shadow">
+                <i data-lucide="sticky-note" class="w-4 h-4"></i> Catatan Cepat
+              </button>
+            </div>
+          </div>
+          <i data-lucide="waves" class="w-48 h-48 text-white/10 absolute -right-8 -bottom-12 pointer-events-none"></i>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="glass-card rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Responden FSCN</span>
+              <span class="p-2 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400"><i data-lucide="users" class="w-4 h-4"></i></span>
+            </div>
+            <p id="kpi-responden" class="font-mono-num text-xl sm:text-2xl font-extrabold mt-2">0 / 10</p>
+            <p class="text-[11px] text-slate-500 mt-1">Snowball sampling</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Rata-rata FS</span>
+              <span class="p-2 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400"><i data-lucide="percent" class="w-4 h-4"></i></span>
+            </div>
+            <p id="kpi-fs" class="font-mono-num text-xl sm:text-2xl font-extrabold mt-2 text-teal-600 dark:text-teal-400">0%</p>
+            <p id="kpi-fs-badge" class="text-[11px] font-semibold mt-1 text-slate-500">≥ 50% Efisien</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Pengingat Aktif</span>
+              <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+            </div>
+            <p id="kpi-reminders" class="font-mono-num text-xl sm:text-2xl font-extrabold mt-2 text-amber-600 dark:text-amber-400">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Catatan: <span id="kpi-notes" class="font-mono-num font-bold">0</span></p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Bimbingan / Sem.</span>
+              <span class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"><i data-lucide="award" class="w-4 h-4"></i></span>
+            </div>
+            <p id="kpi-bimbingan" class="font-mono-num text-xl sm:text-2xl font-extrabold mt-2 text-indigo-600 dark:text-indigo-400">0/12 • 0/10</p>
+            <p class="text-[11px] text-slate-500 mt-1">Target FKP Unud</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 shadow-sm col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Fish Losses</span>
+              <span class="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400"><i data-lucide="trending-down" class="w-4 h-4"></i></span>
+            </div>
+            <p id="kpi-losses" class="font-mono-num text-xl sm:text-2xl font-extrabold mt-2 text-rose-600 dark:text-rose-400">0%</p>
+            <p class="text-[11px] text-slate-500 mt-1">Rata-rata susut %</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div><h3 class="font-bold text-sm">Farmer's Share per Saluran (%)</h3><p class="text-xs text-slate-500">Ambang efisiensi pemasaran ≥ 50%</p></div>
+              <button onclick="switchTab('channels')" class="text-xs font-semibold text-blue-600 hover:underline">Edit Peta →</button>
+            </div>
+            <div class="h-64 relative"><canvas id="dashboardFsChart"></canvas></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div><h3 class="font-bold text-sm">Bobot Prioritas AHP (5 Kriteria SCM)</h3><p class="text-xs text-slate-500">Normalisasi matriks (RI = 1,12)</p></div>
+              <button onclick="switchTab('ahp')" class="text-xs font-semibold text-blue-600 hover:underline">Simulasi →</button>
+            </div>
+            <div class="h-64 relative"><canvas id="dashboardAhpChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 2. PETA & KOMPARASI 5 SALURAN DISTRIBUSI (EDITABLE)               -->
+      <!-- ================================================================= -->
+      <section id="tab-channels" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base">Peta Rantai Pasok &amp; Editor Saluran Distribusi</h3>
+              <p class="text-xs text-slate-500">Tambah saluran baru, tambah pelaku dengan peran &amp; posisi, edit nama, geser kiri/kanan, atau hapus.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="addNewChannel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-unud-blue hover:bg-blue-900 text-white text-xs font-semibold shadow-sm"><i data-lucide="plus-circle" class="w-4 h-4"></i> + Tambah Saluran</button>
+              <button onclick="resetChannelsToDefault()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Default</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2" id="channel-selector"></div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-3">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="p-2 rounded-xl bg-unud-blue/10 text-unud-blue dark:bg-blue-500/20 dark:text-blue-300 shrink-0"><i data-lucide="git-branch" class="w-4 h-4"></i></span>
+                <input id="active-channel-title" type="text" onchange="updateActiveChannelName(this.value)" class="font-bold text-sm sm:text-base bg-transparent border-b border-transparent focus:border-blue-500 outline-none w-full max-w-sm" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="toggleAddActorForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Tambah Pelaku</button>
+                <button id="btn-delete-channel" onclick="deleteActiveChannel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus</button>
+              </div>
+            </div>
+            <div id="actor-editor-form" class="hidden p-4 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 shadow-sm space-y-3">
+              <div class="flex items-center justify-between"><h4 id="actor-form-title" class="text-xs font-bold text-unud-blue dark:text-blue-400 uppercase">Tambah Pelaku</h4><button onclick="closeActorForm()" class="p-1"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label class="block text-[11px] font-semibold mb-1">Nama Pelaku</label><input id="actor-input-name" type="text" placeholder="Contoh: TPI / Pengepul" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+                <div><label class="block text-[11px] font-semibold mb-1">Peran</label><select id="actor-input-role" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"><option value="Produsen">Produsen</option><option value="Perantara">Perantara</option><option value="Industri">Industri</option><option value="Pengecer">Pengecer</option><option value="Konsumen">Konsumen</option></select></div>
+                <div id="actor-pos-wrapper"><label class="block text-[11px] font-semibold mb-1">Posisi Sisip</label><select id="actor-input-pos" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></select></div>
+              </div>
+              <div class="flex justify-end gap-2"><button onclick="closeActorForm()" class="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800">Batal</button><button onclick="saveActorForm()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-unud-blue text-white">Simpan</button></div>
+            </div>
+            <div id="channel-flow-diagram" class="flex flex-wrap items-center justify-start gap-2 sm:gap-3 overflow-x-auto pb-2"></div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4"><h3 class="font-bold text-base">Komparasi Side-by-Side Saluran</h3><button onclick="exportChannelsCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold w-fit">Export CSV</button></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3">Saluran</th><th class="p-3">Pelaku</th><th class="p-3">Pf (Rp/kg)</th><th class="p-3">Pr (Rp/kg)</th><th class="p-3">MP</th><th class="p-3">FS (%)</th><th class="p-3">Li/Ci</th><th class="p-3">Losses (%)</th><th class="p-3">Status</th></tr></thead>
+              <tbody id="channel-compare-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm"><h3 class="font-bold text-sm mb-3">Grafik Komparasi FS &amp; Fish Losses</h3><div class="h-72 relative"><canvas id="channelCompareChart"></canvas></div></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 3. INSTRUMEN WAWANCARA FSCN (Q1–Q56)                              -->
+      <!-- ================================================================= -->
+      <section id="tab-fscn" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div><h3 class="font-bold text-base">Instrumen Wawancara FSCN (Lampiran 1 — Q1–Q56)</h3><p class="text-xs text-slate-500">5 komponen FSCN dengan snowball sampling, auto-save, dan Ekspor CSV.</p></div>
+            <div class="flex gap-2"><button onclick="saveFscnRespondent()" class="px-3 py-2 rounded-xl bg-unud-blue text-white text-xs font-semibold">Simpan Responden</button><button onclick="exportFscnCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Export CSV</button></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 mb-5">
+            <input id="fscn-nama" type="text" placeholder="Nama Responden" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+            <select id="fscn-peran" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option>ABK</option><option>Nahkoda</option><option>Juragan</option><option>Pengepul/Bakul</option><option>Pedagang Besar</option><option>Pengolah</option><option>Pengecer</option></select>
+            <select id="fscn-saluran" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option>Saluran 1</option><option>Saluran 2</option><option>Saluran 3</option><option>Saluran 4</option><option>Saluran 5</option></select>
+            <input id="fscn-tgl" type="date" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          </div>
+          <div class="flex flex-wrap gap-2 mb-4" id="fscn-filter-tabs"></div>
+          <div id="fscn-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm"><h4 class="font-bold text-sm mb-3">Responden Tersimpan (<span id="fscn-count">0</span>)</h4><div id="fscn-saved-list" class="space-y-2 text-xs text-slate-500"></div></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 4. KALKULATOR EFISIENSI & FISH LOSSES                             -->
+      <!-- ================================================================= -->
+      <section id="tab-efficiency" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <h3 class="font-bold text-base">Kalkulator Efisiensi Pemasaran (Lampiran 2)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-[11px] font-semibold mb-1">Harga Produsen / Pf (Rp/kg)</label><input id="eff-pf" type="number" oninput="calculateEfficiency()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+              <div><label class="block text-[11px] font-semibold mb-1">Harga Konsumen / Pr (Rp/kg)</label><input id="eff-pr" type="number" oninput="calculateEfficiency()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+              <div><label class="block text-[11px] font-semibold mb-1">Volume (kg)</label><input id="eff-vol" type="number" oninput="calculateEfficiency()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+            </div>
+            <div><h4 class="text-xs font-bold uppercase text-slate-500 mb-2">8 Pos Biaya Pemasaran (Rp/kg)</h4><div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="eff-costs-grid"></div></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-bold text-base">Hasil Analisis Otomatis</h3>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">Margin Pemasaran (MP)</p><p id="res-mp" class="text-xl font-extrabold">Rp 0/kg</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">Farmer's Share (FS)</p><div class="flex items-center justify-between gap-2 mt-0.5"><p id="res-fs" class="text-xl font-extrabold text-emerald-600">0%</p><span id="res-fs-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Efisien</span></div></div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">Biaya (Ci) &amp; Keuntungan (Li)</p><p id="res-lici-detail" class="text-xs font-semibold mt-0.5"></p><p id="res-lici-ratio" class="text-lg font-extrabold text-blue-600 mt-1"></p></div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-base">Estimasi <em>Fish Losses</em> (Fisik &amp; Mutu)</h3><button onclick="addLossRow()" class="px-3 py-2 rounded-xl bg-unud-blue text-white text-xs font-semibold">+ Tambah Tahap</button></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3">Tahap</th><th class="p-3">Awal (kg)</th><th class="p-3">Fisik (kg)</th><th class="p-3">Mutu (kg)</th><th class="p-3">% Losses</th><th class="p-3">Penyebab</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="losses-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 5. [BARU] KALKULATOR BEP & TITIK RAWAN RUGI                       -->
+      <!-- ================================================================= -->
+      <section id="tab-bep" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div>
+              <h3 class="font-bold text-base">Kalkulator <em>Break-Even Point</em> (BEP) &amp; Titik Rawan Rugi</h3>
+              <p class="text-xs text-slate-500">Hitung volume minimal penjualan (kg) dan harga jual terendah (Rp/kg) agar lembaga pemasaran tidak merugi.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-[11px] font-semibold mb-1">Biaya Tetap per Trip (Rp)</label><input id="bep-fixed" type="number" value="1500000" oninput="calculateBEP()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+              <div><label class="block text-[11px] font-semibold mb-1">Biaya Variabel per kg (Rp/kg)</label><input id="bep-var" type="number" value="11000" oninput="calculateBEP()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+              <div><label class="block text-[11px] font-semibold mb-1">Harga Jual Saat Ini (Rp/kg)</label><input id="bep-price" type="number" value="15000" oninput="calculateBEP()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+              <div><label class="block text-[11px] font-semibold mb-1">Target Volume Penjualan (kg)</label><input id="bep-vol" type="number" value="1000" oninput="calculateBEP()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800">
+                <p class="text-[11px] text-slate-600 dark:text-slate-300">BEP Volume (Titik Impas)</p>
+                <p id="res-bep-unit" class="text-xl font-extrabold text-unud-blue dark:text-blue-400">375 kg</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800">
+                <p class="text-[11px] text-slate-600 dark:text-slate-300">Harga Jual Minimal (BEP Harga)</p>
+                <p id="res-bep-price" class="text-xl font-extrabold text-amber-600">Rp 12.500/kg</p>
+              </div>
+            </div>
+            <div id="bep-status-box" class="p-3 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800">Status Aman: Volume melebihi titik impas.</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-sm mb-3">Grafik Pendapatan vs Total Biaya</h3>
+            <div class="h-72 relative"><canvas id="bepChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 6. SENSITIVITAS HARGA & WHAT-IF                                   -->
+      <!-- ================================================================= -->
+      <section id="tab-sensitivity" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <h3 class="font-bold text-base">Simulasi <em>What-If</em> &amp; Sensitivitas</h3>
+            <div><div class="flex justify-between text-xs font-semibold mb-1"><span>Perubahan Harga Konsumen (Pr)</span><span id="sens-pr-label" class="text-blue-600 font-bold">0%</span></div><input id="sens-pr-slider" type="range" min="-30" max="30" step="1" value="0" oninput="updateSensitivity()" class="w-full accent-unud-blue" /></div>
+            <div><div class="flex justify-between text-xs font-semibold mb-1"><span>Perubahan Biaya Es/Transportasi</span><span id="sens-cost-label" class="text-amber-600 font-bold">Rp 0/kg</span></div><input id="sens-cost-slider" type="range" min="-1500" max="3000" step="100" value="0" oninput="updateSensitivity()" class="w-full accent-amber-500" /></div>
+            <div><div class="flex justify-between text-xs font-semibold mb-1"><span>Tambahan Fish Losses (%)</span><span id="sens-loss-label" class="text-rose-600 font-bold">0%</span></div><input id="sens-loss-slider" type="range" min="-5" max="15" step="0.5" value="0" oninput="updateSensitivity()" class="w-full accent-rose-500" /></div>
+            <button onclick="resetSensitivity()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Reset Skenario</button>
+          </div>
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">Margin</p><p id="sens-res-mp" class="text-sm font-extrabold mt-1"></p></div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">Farmer's Share</p><p id="sens-res-fs" class="text-sm font-extrabold mt-1 text-emerald-600"></p><span id="sens-fs-badge" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold"></span></div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">Rasio L/C</p><p id="sens-res-lc" class="text-sm font-extrabold mt-1 text-blue-600"></p></div>
+            </div>
+            <div class="h-64 relative"><canvas id="sensitivityChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 7. SIMULASI MATRIKS AHP (n=5, RI=1.12)                            -->
+      <!-- ================================================================= -->
+      <section id="tab-ahp" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h3 class="font-bold text-base">Simulasi Matriks AHP (6 Responden Ahli)</h3><p class="text-xs text-slate-500">5 Kriteria Strategi SCM (skala Saaty 1–9, <strong>RI = 1,12</strong>). Validasi CR ≤ 0,10.</p></div>
+            <div id="ahp-cr-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700">CR = 0.000</div>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3 text-left">Kriteria</th><th class="p-2 text-center">K1</th><th class="p-2 text-center">K2</th><th class="p-2 text-center">K3</th><th class="p-2 text-center">K4</th><th class="p-2 text-center">K5</th><th class="p-3 text-center bg-blue-50 dark:bg-blue-900/30 text-blue-700">Bobot</th></tr></thead><tbody id="ahp-matrix-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4"><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">λmax</p><p id="ahp-lambda" class="text-lg font-extrabold">5.000</p></div><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">CI</p><p id="ahp-ci" class="text-lg font-extrabold">0.000</p></div><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">RI (n=5)</p><p class="text-lg font-extrabold">1.120</p></div><div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] text-slate-500">CR</p><p id="ahp-cr" class="text-lg font-extrabold text-emerald-600">0.000</p></div></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 8. [BARU] RISK REGISTER LEMURU (DAMPAK x PELUANG)                 -->
+      <!-- ================================================================= -->
+      <section id="tab-risk" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h3 class="font-bold text-base">Risk Register Rantai Pasok Lemuru</h3><p class="text-xs text-slate-500">Skoring tingkat risiko = <strong>Peluang (1–5) × Dampak (1–5)</strong> beserta rencana mitigasinya.</p></div>
+            <button onclick="addRiskRow()" class="px-3 py-2 rounded-xl bg-unud-blue text-white text-xs font-semibold w-fit">+ Tambah Risiko</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3">Kejadian Risiko</th><th class="p-3 text-center">Peluang (1–5)</th><th class="p-3 text-center">Dampak (1–5)</th><th class="p-3 text-center">Skor</th><th class="p-3 text-center">Level</th><th class="p-3">Rencana Mitigasi</th><th class="p-3 text-center">Aksi</th></tr></thead>
+              <tbody id="risk-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 9. [BARU] GALERI DOKUMENTASI & GPS LAPANGAN                       -->
+      <!-- ================================================================= -->
+      <section id="tab-gallery" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-base">Galeri Dokumentasi &amp; Koordinat GPS Lapangan</h3>
+            <p class="text-xs text-slate-500">Unggah foto pendaratan ikan, TPI, <em>cold storage</em>, atau wawancara lengkap dengan koordinat GPS untuk Lampiran Skripsi.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <input id="gal-caption" type="text" placeholder="Keterangan foto (mis: Bongkar muat)" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+            <input id="gal-gps" type="text" placeholder="Lokasi / GPS (-8.397, 114.585)" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+            <select id="gal-channel" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option>Saluran 1</option><option>Saluran 2</option><option>Saluran 3</option><option>Saluran 4</option><option>Saluran 5</option><option>Umum PPN</option></select>
+            <div class="flex gap-2">
+              <button onclick="fetchCurrentGPS()" class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold shrink-0" title="Ambil GPS"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
+              <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-unud-blue text-white text-xs font-bold cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Foto
+                <input type="file" accept="image/*" class="hidden" onchange="handleGalleryUpload(event)" />
+              </label>
+            </div>
+          </div>
+          <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 10. [BARU] CATATAN CEPAT / NOTES                                  -->
+      <!-- ================================================================= -->
+      <section id="tab-notes" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h3 class="font-bold text-base">Catatan Cepat / Notes Skripsi</h3><p class="text-xs text-slate-500">Catat temuan lapangan, poin bimbingan, revisi, atau ide dadakan. Auto-save di browser.</p></div>
+            <div class="flex gap-2">
+              <input id="note-search" type="text" oninput="renderNotes()" placeholder="Cari catatan..." class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+              <select id="note-filter" onchange="renderNotes()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                <option value="Semua">Semua Tag</option><option value="Lapangan">Lapangan</option><option value="Bimbingan">Bimbingan</option><option value="Revisi">Revisi</option><option value="Ide">Ide</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="note-input-title" type="text" placeholder="Judul catatan..." class="sm:col-span-2 px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-semibold" />
+              <select id="note-input-tag" class="px-3 py-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                <option value="Lapangan">Lapangan</option><option value="Bimbingan">Bimbingan</option><option value="Revisi">Revisi</option><option value="Ide">Ide</option>
+              </select>
+            </div>
+            <textarea id="note-input-body" rows="3" placeholder="Tulis isi catatan di sini..." class="w-full p-3 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea>
+            <div class="flex justify-end gap-2">
+              <button id="note-cancel-edit" onclick="cancelEditNote()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700">Batal Edit</button>
+              <button onclick="saveNote()" class="px-4 py-2 rounded-lg text-xs font-bold bg-unud-blue text-white flex items-center gap-1.5"><i data-lucide="save" class="w-3.5 h-3.5"></i> <span id="note-save-label">Simpan Catatan</span></button>
+            </div>
+          </div>
+
+          <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 11. [BARU] KALENDER & PENGINGAT JADWAL                            -->
+      <!-- ================================================================= -->
+      <section id="tab-calendar" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div>
+            <h3 class="font-bold text-base">Kalender &amp; Pengingat Jadwal Skripsi</h3>
+            <p class="text-xs text-slate-500">Klik tanggal di kalender untuk menambah pengingat, aktifkan notifikasi browser, atau impor jadwal penelitian.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="requestNotificationPermission()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600"><i data-lucide="bell" class="w-3.5 h-3.5"></i> Aktifkan Notifikasi</button>
+            <button onclick="importResearchSchedule()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-unud-blue text-white text-xs font-bold hover:bg-blue-900"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Import Jadwal Jan–Feb 2027</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Monthly Calendar Grid -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <h4 id="cal-month-title" class="font-bold text-sm sm:text-base">Desember 2026</h4>
+              <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400">
+              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+            </div>
+            <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <!-- Add Event Form & Upcoming List -->
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <h4 class="font-bold text-sm text-unud-blue dark:text-blue-400">Tambah Pengingat Baru</h4>
+              <input id="ev-title" type="text" placeholder="Judul kegiatan (mis: Bimbingan Bab 3)" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="ev-date" type="date" class="px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+                <input id="ev-time" type="time" value="09:00" class="px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+              </div>
+              <select id="ev-cat" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                <option value="Lapangan">Lapangan</option><option value="Bimbingan">Bimbingan</option><option value="Deadline">Deadline</option><option value="Seminar">Seminar</option><option value="Lainnya">Lainnya</option>
+              </select>
+              <textarea id="ev-desc" rows="2" placeholder="Deskripsi singkat..." class="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
+              <button onclick="addCalendarEvent()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Simpan Pengingat</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <h4 class="font-bold text-sm">Agenda Terdekat (<span id="cal-upcoming-count">0</span>)</h4>
+              <div id="cal-upcoming-list" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 12. TRACKER TIMELINE PENELITIAN (JAN–FEB 2027)                    -->
+      <!-- ================================================================= -->
+      <section id="tab-timeline" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex justify-between items-center"><div><h3 class="font-bold text-base">Tracker Jadwal &amp; Timeline Penelitian (Tabel 3.1)</h3><p class="text-xs text-slate-500">Januari – Februari 2027.</p></div><span class="text-xs font-bold text-indigo-600"><span id="timeline-progress-text">0%</span></span></div>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden"><div id="timeline-progress-bar" class="bg-unud-blue h-full" style="width:0%"></div></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3 text-left" rowspan="2">Tahapan</th><th class="p-2 text-center border-l" colspan="4">Januari 2027</th><th class="p-2 text-center border-l" colspan="4">Februari 2027</th></tr><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-2 border-l">M1</th><th class="p-2">M2</th><th class="p-2">M3</th><th class="p-2">M4</th><th class="p-2 border-l">M1</th><th class="p-2">M2</th><th class="p-2">M3</th><th class="p-2">M4</th></tr></thead><tbody id="timeline-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 13. LOG BIMBINGAN & KARTU SEMINAR DIGITAL                         -->
+      <!-- ================================================================= -->
+      <section id="tab-bimbingan" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="flex justify-between"><h4 class="font-bold text-sm">Progres Bimbingan (Min. 12×)</h4><span id="bimbingan-pct-text" class="text-xs font-bold text-unud-blue">0/12</span></div>
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden"><div id="bimbingan-pct-bar" class="bg-unud-blue h-full" style="width:0%"></div></div>
+            <p class="text-[11px] text-slate-500">Pembimbing I: <strong>I Wayan Darya Kartika, S.Pi., M.Si.</strong><br/>Pembimbing II: <strong>Andy Rasyadi, S.Pi., M.Si.</strong></p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <div class="flex justify-between"><h4 class="font-bold text-sm">Kehadiran Seminar (Target 10×)</h4><span id="seminar-pct-text" class="text-xs font-bold text-emerald-600">0/10</span></div>
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden"><div id="seminar-pct-bar" class="bg-emerald-500 h-full" style="width:0%"></div></div>
+            <p id="seminar-detail-text" class="text-[11px] text-slate-500"></p>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex justify-between"><h3 class="font-bold text-sm">Kartu Bimbingan (Kartu 1)</h3><button onclick="addBimbinganLog()" class="px-3 py-1.5 rounded-xl bg-unud-blue text-white text-xs font-semibold">+ Log</button></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-2">Tanggal</th><th class="p-2">Pembimbing</th><th class="p-2">Catatan Revisi</th><th class="p-2">Status</th><th class="p-2 text-center">Aksi</th></tr></thead><tbody id="bimbingan-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex justify-between"><h3 class="font-bold text-sm">Kartu Seminar (Kartu 2)</h3><button onclick="addSeminarLog()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Seminar</button></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-2">Tanggal</th><th class="p-2">Jenis</th><th class="p-2">Penyaji / Judul</th><th class="p-2 text-center">Aksi</th></tr></thead><tbody id="seminar-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 14. QUICK CODING TRANSKRIP WAWANCARA                              -->
+      <!-- ================================================================= -->
+      <section id="tab-coding" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-base">Quick Coding Transkrip Wawancara</h3>
+            <input id="coding-speaker" type="text" placeholder="Nama Responden" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+            <textarea id="coding-text" rows="4" placeholder="Tempel kutipan wawancara..." class="w-full p-3 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
+            <div class="flex flex-wrap gap-2" id="coding-theme-buttons"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm"><h3 class="font-bold text-sm mb-3">Frekuensi Tema Kendala</h3><div class="h-64 relative"><canvas id="codingChart"></canvas></div></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm"><h4 class="font-bold text-sm mb-3">Riwayat Terkode (<span id="coding-count">0</span>)</h4><div id="coding-list" class="space-y-2 text-xs"></div></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 15. GENERATOR BAB IV & SLIDE PRESENTASI SEMHAS                    -->
+      <!-- ================================================================= -->
+      <section id="tab-bab4ppt" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-base">Generator Laporan Bab IV (Siap Copy ke Word)</h3><button onclick="copyElementText('bab4-output','Draf Bab IV disalin!')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Copy Bab IV</button></div>
+          <div id="bab4-output" class="academic-preview p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-[15px] leading-relaxed text-justify space-y-3"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-base">Outline 6 Slide Presentasi Semhas</h3><button onclick="copyAllSlides()" class="px-3 py-2 rounded-xl bg-unud-blue text-white text-xs font-semibold">Copy Semua Slide</button></div>
+          <div id="ppt-slides-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 16. [BARU] TEMPLATE SURAT ADMINISTRASI FKP UNUD                   -->
+      <!-- ================================================================= -->
+      <section id="tab-letters" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h3 class="font-bold text-base">Template Surat Administrasi FKP Unud</h3><p class="text-xs text-slate-500">Draf otomatis siap <em>copy-paste</em> ke Microsoft Word.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="renderLetter('izin')" class="px-3 py-1.5 rounded-xl bg-unud-blue text-white text-xs font-semibold">Izin PPN Pengambengan</button>
+              <button onclick="renderLetter('form14')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Form 14 (Semhas)</button>
+              <button onclick="renderLetter('form23')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Form 23 (Ujian Skripsi)</button>
+              <button onclick="copyElementText('letter-output','Draf surat disalin!')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Copy Surat</button>
+            </div>
+          </div>
+          <div id="letter-output" class="academic-preview p-6 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-[15px] leading-relaxed whitespace-pre-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 17. PANDUAN & CHECKLIST SKRIPSI FKP UNUD 2023                     -->
+      <!-- ================================================================= -->
+      <section id="tab-pedoman" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div><h3 class="font-bold text-base">Panduan &amp; Checklist Skripsi FKP Unud (2023)</h3><p class="text-xs text-slate-500">Times New Roman 12, spasi 1.5, Margin 4-3-3-3, Hardcover biru.</p></div>
+          <button onclick="printPedomanPDF()" class="px-4 py-2.5 rounded-xl bg-unud-blue text-white text-xs font-bold w-fit">Cetak / Download PDF Pedoman</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex justify-between"><h4 class="font-bold text-sm">Checklist Persyaratan</h4><span id="pedoman-progress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">0%</span></div>
+            <div id="pedoman-checklist-container" class="space-y-4"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm text-xs space-y-2 h-fit">
+            <h4 class="font-bold text-sm text-unud-blue dark:text-blue-400">Ringkasan Format &amp; Form 1–32</h4>
+            <p>• Margin: Kiri 4 cm, Atas/Bawah/Kanan 3 cm</p>
+            <p>• Abstrak: Maks 250 kata, spasi 1</p>
+            <p>• Form 1–8: Proposal | Form 9–18: Semhas | Form 19–32: Skripsi</p>
+            <p>• Kartu 1 (Bimbingan min 12×) &amp; Kartu 2 (Seminar)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 18. MANAJEMEN JURNAL & WORD COUNTER                               -->
+      <!-- ================================================================= -->
+      <section id="tab-refs" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-base">Manajemen Jurnal (Mini-Mendeley)</h3>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div class="flex gap-2"><input id="ref-input-intext" type="text" placeholder="(Nama, 2025)" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border" /><button onclick="addNewReference()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-unud-blue text-white">+ Tambah</button></div>
+              <textarea id="ref-input-bib" rows="2" placeholder="Daftar pustaka lengkap..." class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border"></textarea>
+            </div>
+            <div id="references-list" class="space-y-3 max-h-[360px] overflow-y-auto pr-1"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-bold text-base">Word Counter Akademik</h3>
+            <textarea id="word-counter-input" oninput="updateWordCounter()" rows="10" placeholder="Tempel abstrak (maks. 250 kata)..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
+            <div class="flex justify-between text-xs font-semibold"><span>Kata: <strong id="wc-words" class="text-blue-600">0</strong> | Karakter: <strong id="wc-chars">0</strong></span><span id="wc-status" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Aman</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 19. PENYIMPAN FILE & ARSIP DOKUMEN (IndexedDB)                    -->
+      <!-- ================================================================= -->
+      <section id="tab-files" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex justify-between items-center"><div><h3 class="font-bold text-base">Penyimpan File &amp; Arsip Dokumen (IndexedDB)</h3><p class="text-xs text-slate-500">Status: <span id="archive-storage-status" class="font-semibold text-emerald-600">Memeriksa...</span></p></div><label class="px-4 py-2 rounded-xl bg-unud-blue text-white text-xs font-bold cursor-pointer">Upload File<input type="file" class="hidden" onchange="handleArchiveUpload(event)" /></label></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><select id="archive-upload-category" class="px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border"><option>Proposal/Revisi</option><option>Data Lapangan</option><option>Jurnal</option><option>Transkrip/KRS</option><option>Kuesioner AHP</option><option>Lainnya</option></select><select id="archive-filter-category" onchange="renderArchiveFiles()" class="px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border"><option>Semua</option><option>Proposal/Revisi</option><option>Data Lapangan</option><option>Jurnal</option><option>Transkrip/KRS</option><option>Kuesioner AHP</option><option>Lainnya</option></select><input id="archive-search" oninput="renderArchiveFiles()" placeholder="Cari file..." class="px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border" /></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3">Nama File</th><th class="p-3">Kategori</th><th class="p-3">Ukuran</th><th class="p-3">Tanggal</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="archive-files-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 20. MODE OFFLINE & QUICK-ENTRY HP                                 -->
+      <!-- ================================================================= -->
+      <section id="tab-quickentry" class="tab-panel hidden space-y-6">
+        <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex justify-between items-center"><div><h3 class="font-bold text-base">Quick-Entry Dermaga (Mobile)</h3><p class="text-xs text-slate-500">Simpan cepat data lelang &amp; susut saat di PPN Pengambengan.</p></div><span id="qe-net-status" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Online</span></div>
+          <input id="qe-kapal" type="text" placeholder="Nama Kapal / Responden" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border" />
+          <div class="grid grid-cols-2 gap-3"><input id="qe-pf" type="number" placeholder="Harga Pf (Rp/kg)" class="px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border" /><input id="qe-berat" type="number" placeholder="Berat (kg)" class="px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border" /></div>
+          <input id="qe-susut" type="number" placeholder="Susut / Fish Losses (kg)" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border" />
+          <input id="qe-note" type="text" placeholder="Catatan singkat" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border" />
+          <button onclick="saveQuickEntry()" class="w-full py-3 rounded-xl bg-unud-blue text-white text-sm font-bold">Simpan Cepat ke Lokal</button>
+          <div id="qe-list" class="space-y-2 text-xs pt-2"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 21. [UPGRADE] ASISTEN RISET AI & SIMULASI SIDANG (PENGUJI I & II) -->
+      <!-- ================================================================= -->
+      <section id="tab-ai" class="tab-panel hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[560px]">
+          <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div><div><h3 class="font-bold text-sm">Asisten AI &amp; Simulasi Sidang (Gemini)</h3><p class="text-[11px] text-slate-500">Pilih mode Asisten Riset atau Simulasi Penguji I &amp; II.</p></div></div>
+            <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-bold">
+              <button id="ai-mode-asisten" onclick="setAiMode('asisten')" class="px-3 py-1 rounded-lg bg-unud-blue text-white">Asisten Riset</button>
+              <button id="ai-mode-sidang" onclick="setAiMode('sidang')" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300">Simulasi Penguji I &amp; II</button>
+            </div>
+          </div>
+          <div class="px-4 py-2 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+            <button onclick="sendQuickPrompt('Lempar 1 pertanyaan kritis sebagai Penguji I tentang efisiensi Farmer\'s Share dan fish losses ikan lemuru saya.')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border">Tanya Penguji I</button>
+            <button onclick="sendQuickPrompt('Lempar 1 pertanyaan kritis sebagai Penguji II tentang metode AHP (RI=1,12) dan snowball sampling saya.')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border">Tanya Penguji II</button>
+            <button onclick="sendQuickPrompt('Ringkas saran kebijakan berbasis AHP untuk rantai dingin ikan lemuru di PPN Pengambengan.')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border">Saran AHP</button>
+          </div>
+          <div id="ai-chat-history" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+            <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 max-w-[85%]"><p class="font-bold text-unud-blue dark:text-blue-400 mb-1">Asisten Gemini</p><p>Halo Aqsho! Kamu bisa berdiskusi riset atau beralih ke mode <strong>Simulasi Penguji I &amp; II</strong> untuk latihan ujian skripsi.</p></div>
+          </div>
+          <form onsubmit="handleAiSubmit(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+            <input id="ai-prompt-input" type="text" placeholder="Ketik pertanyaan atau jawaban latihan sidangmu..." class="flex-1 px-3 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-unud-blue text-white text-xs font-bold">Kirim</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kerjapintar_lemuru_scm_v21';
+    const IDB_NAME = 'KerjaPintarFileVault_v2';
+    const IDB_STORE = 'files';
+    let idb = null;
+    let aiMode = 'asisten';
+    let editingNoteId = null;
+    let editingActorIndex = null;
+    let calYear = 2026, calMonth = 11; // Des 2026 (0-indexed)
+
+    const ROLE_BADGE_STYLES = {
+      'Produsen': 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+      'Perantara': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+      'Industri': 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+      'Pengecer': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
+      'Konsumen': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+    };
+    const NOTE_TAG_COLORS = {
+      'Lapangan': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300',
+      'Bimbingan': 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+      'Revisi': 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+      'Ide': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+    };
+    const CODING_THEMES = ['Risiko', 'Asimetri Harga', 'Modal', 'Kepercayaan', 'Penurunan Mutu', 'Akses Informasi'];
+
+    const DEFAULT_CHANNELS = [
+      { id: 1, name: 'Saluran 1 (Kapal 1)', pf: 10000, pr: 15000, cost: 2200, lossesPct: 3.5, actors: [{ name: '2 ABK', role: 'Produsen' }, { name: 'Nahkoda', role: 'Produsen' }, { name: 'Juragan 1', role: 'Produsen' }, { name: 'Pasar Segar', role: 'Perantara' }, { name: 'Konsumen Akhir', role: 'Konsumen' }] },
+      { id: 2, name: 'Saluran 2 (Kapal 2)', pf: 10000, pr: 18000, cost: 3500, lossesPct: 5.2, actors: [{ name: '2 ABK', role: 'Produsen' }, { name: 'Nahkoda', role: 'Produsen' }, { name: 'Juragan 2', role: 'Produsen' }, { name: 'Pengecer', role: 'Pengecer' }, { name: 'Konsumen Akhir', role: 'Konsumen' }] },
+      { id: 3, name: 'Saluran 3 (Kapal 3)', pf: 9500, pr: 20000, cost: 4800, lossesPct: 7.4, actors: [{ name: '2 ABK', role: 'Produsen' }, { name: 'Nahkoda', role: 'Produsen' }, { name: 'Juragan 3', role: 'Produsen' }, { name: 'Industri Pengolahan', role: 'Industri' }, { name: 'Pengecer', role: 'Pengecer' }, { name: 'Konsumen Akhir', role: 'Konsumen' }] },
+      { id: 4, name: 'Saluran 4 (Kapal 4)', pf: 10500, pr: 22000, cost: 5200, lossesPct: 4.1, actors: [{ name: '2 ABK', role: 'Produsen' }, { name: 'Nahkoda', role: 'Produsen' }, { name: 'Juragan 4', role: 'Produsen' }, { name: 'Pengolahan Lokal', role: 'Industri' }, { name: 'Pasar Segar', role: 'Perantara' }, { name: 'Konsumen Akhir', role: 'Konsumen' }] },
+      { id: 5, name: 'Saluran 5 (Kapal 5)', pf: 9000, pr: 21000, cost: 5600, lossesPct: 8.3, actors: [{ name: '2 ABK', role: 'Produsen' }, { name: 'Nahkoda', role: 'Produsen' }, { name: 'Juragan 5', role: 'Produsen' }, { name: 'Pengepul', role: 'Perantara' }, { name: 'Pengolahan Lokal', role: 'Industri' }, { name: 'Pengecer', role: 'Pengecer' }, { name: 'Konsumen Akhir', role: 'Konsumen' }] }
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'dashboard', theme: 'light',
+      channels: JSON.parse(JSON.stringify(DEFAULT_CHANNELS)), selectedChannelId: 1,
+      fscnResponses: [],
+      efficiency: { pf: 10000, pr: 18000, vol: 1000, costs: { 'Transportasi': 800, 'Bongkar Muat': 300, 'Tenaga Kerja': 500, 'Es': 600, 'Pengemasan': 400, 'Cold Storage': 500, 'Retribusi': 250, 'Lainnya': 150 } },
+      losses: [{ stage: 'Penanganan di Kapal (ABK)', start: 1000, physical: 15, quality: 25, cause: 'Kurang es saat puncak musim' }, { stage: 'Pembongkaran PPN', start: 960, physical: 12, quality: 18, cause: 'Suhu tinggi & antrean' }],
+      risks: [
+        { name: 'Keterlambatan suplai es di puncak musim', p: 4, d: 5, mitigation: 'Kontrak pasokan es cadangan & insulated box' },
+        { name: 'Asimetri informasi harga lelang di TPI', p: 4, d: 4, mitigation: 'Papan informasi harga harian & digitalisasi' },
+        { name: 'Penurunan mutu (fish losses) saat bongkar', p: 5, d: 4, mitigation: 'Penerapan rantai dingin & percepatan sortasi' }
+      ],
+      ahpMatrix: [[1,2,3,4,3],[0.5,1,2,3,2],[1/3,0.5,1,2,1],[0.25,1/3,0.5,1,0.5],[1/3,0.5,1,2,1]],
+      gallery: [],
+      notes: [
+        { id: 'n1', title: 'Checklist Alat Lapangan PPN', tag: 'Lapangan', body: 'Bawa kuesioner FSCN cetak, form AHP, clipboard, kamera HP, dan powerbank.', pinned: true, date: '26/12/2026' },
+        { id: 'n2', title: 'Poin Revisi Bab 3', tag: 'Revisi', body: 'Pastikan RI AHP tertulis 1,12 (n=5 kriteria) dan nama pembimbing sudah sesuai.', pinned: false, date: '25/12/2026' }
+      ],
+      calendarEvents: [
+        { id: 'ev1', title: 'Persiapan Turun Lapangan PPN', date: '2026-12-26', time: '09:00', cat: 'Lapangan', desc: 'Cek ulang kuesioner Q1–Q56 dan surat izin.', done: false },
+        { id: 'ev2', title: 'Survei Pendahuluan PPN Pengambengan', date: '2027-01-05', time: '08:00', cat: 'Lapangan', desc: 'Koordinasi dengan petugas TPI & penentuan responden awal.', done: false }
+      ],
+      bimbinganLogs: [{ date: '2026-12-10', pembimbing: 'I Wayan Darya Kartika, S.Pi., M.Si.', note: 'Revisi latar belakang & fokus 5 saluran kapal', status: 'ACC' }],
+      seminarLogs: [{ date: '2026-11-20', type: 'Sempro', title: 'Proposal MSP — Pemanfaatan Ikan Pelagis' }],
+      codingEntries: [{ speaker: 'ABK Kapal 2', theme: 'Penurunan Mutu', text: 'Kalau es habis pas musim puncak, ikan cepat lembek sebelum sampai TPI.' }],
+      quickEntries: [],
+      timeline: [
+        { id: 't1', label: '1. Survei pendahuluan & perizinan', weeks: [true, true, false, false, false, false, false, false] },
+        { id: 't2', label: '2. Pengumpulan data lapangan', weeks: [false, true, true, true, true, false, false, false] },
+        { id: 't3', label: '3. Analisis data (FSCN & efisiensi)', weeks: [false, false, false, true, true, true, false, false] },
+        { id: 't4', label: '4. Kuesioner AHP (6 responden ahli)', weeks: [false, false, false, false, true, true, false, false] },
+        { id: 't5', label: '5. Penyusunan laporan penelitian', weeks: [false, false, false, false, false, true, true, true] }
+      ],
+      pedomanChecked: { 'p1': true, 'p2': true },
+      references: [
+        { inText: '(Titalolyta, 2020)', bib: 'Titalolyta, A. 2020. Analisis rantai pasok ikan lemuru di PPN Pengambengan [Skripsi]. Universitas Brawijaya.' },
+        { inText: '(Yunita, 2024)', bib: 'Yunita, R. 2024. Efisiensi pemasaran hasil perikanan tangkap pelagis kecil di Bali.' },
+        { inText: '(Ningrum et al., 2022)', bib: 'Ningrum, D.P., Sari, M., & Putra, I. 2022. Analisis Food Supply Chain Network komoditas ikan pelagis.' },
+        { inText: '(Sihombing et al., 2024)', bib: 'Sihombing, H., Rahman, F., & Wibowo, A. 2024. Pendekatan AHP dalam strategi rantai dingin perikanan.' }
+      ],
+      archiveMeta: []
+    };
+
+    const FSCN_QUESTIONS = (() => {
+      const defs = [
+        { cat: 'B. Sasaran', start: 1, end: 11, topic: 'standar mutu, harga, dan target penurunan fish losses' },
+        { cat: 'C. Struktur', start: 12, end: 23, topic: 'aktor terlibat, pola kemitraan, dan alur transaksi' },
+        { cat: 'D. Manajemen', start: 24, end: 35, topic: 'pemilihan mitra, transparansi harga, dan pembagian risiko' },
+        { cat: 'E. Sumber Daya', start: 36, end: 47, topic: 'ketersediaan es, cold storage, armada, modal, dan SDM' },
+        { cat: 'F. Proses Bisnis', start: 48, end: 56, topic: 'penanganan di kapal, bongkar muat, dan sortasi' },
+      ];
+      const out = []; defs.forEach(d=>{ for(let i=d.start;i<=d.end;i++) out.push({id:`Q${i}`,cat:d.cat,text:`Q${i} (${d.cat}): Bagaimana praktik ${d.topic}?`}); }); return out;
+    })();
+    const PEDOMAN_ITEMS = [
+      { group: 'Ujian Kelayakan Proposal', items: [{id:'p1',text:'Minimal 105 SKS & status aktif'},{id:'p2',text:'IPK minimal 2,75'},{id:'p3',text:'Hadir minimal 5× Sempro/Semhas'},{id:'p4',text:'Kartu Bimbingan min. 12× & Form 2–3'}] },
+      { group: 'Seminar Hasil Penelitian', items: [{id:'s1',text:'Minimal 138 SKS, IPK ≥ 2,75, nilai min C'},{id:'s2',text:'Hadir min. 5× Sempro & 5× Semhas'},{id:'s3',text:'Makalah format JMAS/JMRT/CTAS (15 rangkap)'},{id:'s4',text:'KRS berjalan, Form 14 & Form 15'}] },
+      { group: 'Ujian Skripsi & Kelulusan', items: [{id:'u1',text:'Lulus min. 138 SKS & hadir min. 10× Semhas'},{id:'u2',text:'Kartu Bimbingan & Seminar asli + Transkrip'},{id:'u3',text:'Persetujuan Pembimbing I & II (Form 23–24)'},{id:'u4',text:'Revisi maks. 21 hari kerja (Hardcover biru)'}] }
+    ];
+    const AHP_LABELS = ['K1: Rantai Dingin','K2: Kelembagaan','K3: Akses Pasar','K4: Infrastruktur','K5: SDM & Info'];
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let charts = { dashFs: null, dashAhp: null, channelCompare: null, sens: null, bep: null, coding: null };
+    let currentFscnCat = 'Semua';
+
+    // IndexedDB
+    function initIDB() {
+      return new Promise(res => {
+        if (!window.indexedDB) { res(false); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(IDB_STORE)) e.target.result.createObjectStore(IDB_STORE, { keyPath: 'id' }); };
+        req.onsuccess = e => { idb = e.target.result; res(true); };
+        req.onerror = () => res(false);
+      });
+    }
+    const idbPut = r => new Promise((res,rej)=>{ const t=idb.transaction(IDB_STORE,'readwrite'); t.objectStore(IDB_STORE).put(r); t.oncomplete=()=>res(true); t.onerror=()=>rej(t.error); });
+    const idbGet = id => new Promise((res,rej)=>{ const t=idb.transaction(IDB_STORE,'readonly'); const r=t.objectStore(IDB_STORE).get(id); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+    const idbDel = id => new Promise((res,rej)=>{ const t=idb.transaction(IDB_STORE,'readwrite'); t.objectStore(IDB_STORE).delete(id); t.oncomplete=()=>res(true); t.onerror=()=>rej(t.error); });
+
+    function loadState() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw)); } catch(e){}
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+    function rp(n) { return 'Rp ' + Math.round(n||0).toLocaleString('id-ID'); }
+    function showToast(msg, type='success') {
+      const c = document.getElementById('toast-container'), el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg text-white ${type==='error'?'bg-rose-600':type==='info'?'bg-unud-blue':'bg-emerald-600'}`;
+      el.textContent = msg; c.appendChild(el); setTimeout(()=>el.remove(), 3200);
+    }
+    function toggleSidebar(o) { document.getElementById('sidebar').classList.toggle('-translate-x-full', !o); document.getElementById('sidebar-backdrop').classList.toggle('hidden', !o); }
+    function toggleTheme() { state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.classList.toggle('dark', state.theme==='dark'); saveState(); updateCharts(); }
+    function copyText(s, m='Disalin!') { const t=document.createElement('textarea'); t.value=s; document.body.appendChild(t); t.select(); try{document.execCommand('copy'); showToast(m);}catch(e){} document.body.removeChild(t); }
+    function copyElementText(id, m) { const e=document.getElementById(id); if(e) copyText(e.innerText, m); }
+    function updateNetworkBadge() {
+      const on=navigator.onLine;
+      ['sidebar-net-badge','qe-net-status'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.textContent=on?'Online':'Offline'; el.className=`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${on?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}`; } });
+    }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+      const t = document.getElementById(`tab-${id}`); if (t) t.classList.remove('hidden');
+      const titles = {
+        dashboard:'Dashboard Penelitian', channels:'Peta & Komparasi 5 Saluran', fscn:'Instrumen Wawancara FSCN (Q1–Q56)',
+        efficiency:'Efisiensi & Fish Losses', bep:'Kalkulator BEP & Titik Rawan Rugi', sensitivity:'Sensitivitas Harga & What-If',
+        ahp:'Simulasi Matriks AHP (RI = 1,12)', risk:'Risk Register Lemuru', gallery:'Galeri Dokumentasi & GPS',
+        notes:'Catatan Cepat / Notes', calendar:'Kalender & Pengingat Jadwal', timeline:'Timeline Penelitian (Jan–Feb 2027)',
+        bimbingan:'Log Bimbingan & Kartu Seminar', coding:'Quick Coding Transkrip', bab4ppt:'Generator Bab IV & Slide Semhas',
+        letters:'Template Surat Administrasi FKP Unud', pedoman:'Panduan & Checklist Skripsi FKP 2023',
+        refs:'Manajemen Jurnal & Word Counter', files:'Penyimpan File & Arsip (IndexedDB)', quickentry:'Quick-Entry & Mode Offline', ai:'Asisten AI & Simulasi Sidang'
+      };
+      document.getElementById('header-title').textContent = titles[id] || 'KerjaPintar';
+      document.querySelectorAll('.nav-btn').forEach(b=>{
+        const a=b.dataset.tab===id;
+        b.className=`nav-btn w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl font-medium transition-colors text-left ${a?'bg-unud-blue text-white shadow-sm':'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      });
+      toggleSidebar(false);
+      if (id==='bab4ppt') { generateBab4Draft(); renderSlides(); }
+      if (id==='bep') calculateBEP();
+      setTimeout(updateCharts, 60);
+    }
+
+    // 1. Backup / Restore / Print
+    function exportJSONBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download=`KerjaPintar_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click(); showToast('Backup JSON diunduh!'); }
+    function importJSONBackup(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{ state=Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)),JSON.parse(ev.target.result)); saveState(); renderAll(); showToast('Backup dipulihkan!'); }catch{ showToast('JSON tidak valid.','error'); } }; r.readAsText(f); }
+    function resetAllData() { state=JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); renderAll(); showToast('Data direset.','info'); }
+    function openPrintExecutiveSummary() {
+      document.body.setAttribute('data-print-mode','executive');
+      const avgFs=state.channels.reduce((a,c)=>a+(c.pf/c.pr)*100,0)/state.channels.length, ahp=computeAHP();
+      document.getElementById('print-summary-body').innerHTML=`<p><strong>Rata-rata FS:</strong> ${avgFs.toFixed(2)}% | <strong>CR AHP:</strong> ${ahp.cr.toFixed(3)} | <strong>Catatan:</strong> ${state.notes.length} | <strong>Pengingat:</strong> ${state.calendarEvents.length}</p><table class="w-full border-collapse border border-black mt-3"><tr class="bg-slate-200"><th class="border border-black p-1">Saluran</th><th class="border border-black p-1">Pf</th><th class="border border-black p-1">Pr</th><th class="border border-black p-1">FS (%)</th><th class="border border-black p-1">Losses (%)</th></tr>${state.channels.map(c=>`<tr><td class="border border-black p-1 font-bold">${c.name}</td><td class="border border-black p-1">${rp(c.pf)}</td><td class="border border-black p-1">${rp(c.pr)}</td><td class="border border-black p-1">${((c.pf/c.pr)*100).toFixed(1)}%</td><td class="border border-black p-1">${c.lossesPct}%</td></tr>`).join('')}</table>`;
+      window.print();
+    }
+    function printPedomanPDF() {
+      document.body.setAttribute('data-print-mode','pedoman');
+      document.getElementById('print-pedoman-date').textContent=new Date().toLocaleDateString('id-ID');
+      document.getElementById('print-pedoman-checklist').innerHTML=PEDOMAN_ITEMS.map(g=>`<div><strong>${g.group}</strong><ul class="list-none pl-0">${g.items.map(i=>`<li>${state.pedomanChecked[i.id]?'☑':'☐'} ${i.text}</li>`).join('')}</ul></div>`).join('');
+      window.print();
+    }
+
+    // 2. Channels
+    function getActiveChannel() { let c=state.channels.find(x=>x.id===state.selectedChannelId); if(!c&&state.channels.length){c=state.channels[0]; state.selectedChannelId=c.id;} return c; }
+    function renderChannels() {
+      const ch=getActiveChannel();
+      document.getElementById('channel-selector').innerHTML=state.channels.map(c=>`<button onclick="state.selectedChannelId=${c.id}; closeActorForm(); saveState(); renderChannels();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${c.id===state.selectedChannelId?'bg-unud-blue text-white':'bg-slate-100 dark:bg-slate-800'}">${c.name}</button>`).join('');
+      if(ch){
+        document.getElementById('active-channel-title').value=ch.name;
+        document.getElementById('btn-delete-channel').classList.toggle('hidden', state.channels.length<=1);
+        document.getElementById('channel-flow-diagram').innerHTML=ch.actors.map((a,i)=>`<div class="flex flex-col justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[144px]"><div class="flex justify-between gap-2 mb-1.5"><span class="w-5 h-5 rounded-full bg-unud-blue text-white text-[10px] font-bold flex items-center justify-center">${i+1}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ROLE_BADGE_STYLES[a.role]||ROLE_BADGE_STYLES['Perantara']}">${a.role}</span></div><p class="text-xs font-bold mb-2">${a.name}</p><div class="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-800"><div class="flex gap-0.5"><button onclick="moveActor(${i},-1)" ${i===0?'disabled':''} class="p-1 rounded disabled:opacity-30"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button><button onclick="moveActor(${i},1)" ${i===ch.actors.length-1?'disabled':''} class="p-1 rounded disabled:opacity-30"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button></div><div class="flex gap-0.5"><button onclick="openEditActorForm(${i})" class="p-1 text-blue-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button onclick="deleteActor(${i})" class="p-1 text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div></div></div>${i<ch.actors.length-1?'<i data-lucide="chevron-right" class="w-5 h-5 text-blue-500 shrink-0"></i>':''}`).join('');
+      }
+      document.getElementById('channel-compare-tbody').innerHTML=state.channels.map(c=>{
+        const mp=c.pr-c.pf, fs=c.pr>0?(c.pf/c.pr)*100:0, lc=c.cost>0?(mp-c.cost)/c.cost:0, ok=fs>=50;
+        return `<tr><td class="p-3 font-bold">${c.name}</td><td class="p-3">${c.actors.length}</td><td class="p-3"><input type="number" value="${c.pf}" onchange="updateChannel(${c.id},'pf',this.value)" class="w-20 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-3"><input type="number" value="${c.pr}" onchange="updateChannel(${c.id},'pr',this.value)" class="w-20 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-3">${rp(mp)}</td><td class="p-3 font-bold ${ok?'text-emerald-600':'text-rose-600'}">${fs.toFixed(1)}%</td><td class="p-3">${lc.toFixed(2)}</td><td class="p-3"><input type="number" step="0.1" value="${c.lossesPct}" onchange="updateChannel(${c.id},'lossesPct',this.value)" class="w-16 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${ok?'Efisien':'Belum'}</span></td></tr>`;
+      }).join('');
+      lucide.createIcons();
+    }
+    function updateActiveChannelName(v){const c=getActiveChannel(); if(c&&v.trim()){c.name=v.trim(); saveState(); renderChannels(); updateCharts();}}
+    function addNewChannel(){const n=state.channels.length?Math.max(...state.channels.map(c=>c.id))+1:1; state.channels.push({id:n,name:`Saluran ${n}`,pf:10000,pr:18000,cost:3500,lossesPct:5,actors:[{name:'2 ABK',role:'Produsen'},{name:`Juragan ${n}`,role:'Produsen'},{name:'Konsumen Akhir',role:'Konsumen'}]}); state.selectedChannelId=n; saveState(); renderChannels(); updateKPIs(); updateCharts(); showToast(`Saluran ${n} ditambah!`);}
+    function deleteActiveChannel(){if(state.channels.length<=1)return; const c=getActiveChannel(); state.channels=state.channels.filter(x=>x.id!==c.id); state.selectedChannelId=state.channels[0].id; closeActorForm(); saveState(); renderChannels(); updateKPIs(); updateCharts();}
+    function resetChannelsToDefault(){state.channels=JSON.parse(JSON.stringify(DEFAULT_CHANNELS)); state.selectedChannelId=1; closeActorForm(); saveState(); renderChannels(); updateKPIs(); updateCharts();}
+    function toggleAddActorForm(){editingActorIndex=null; document.getElementById('actor-form-title').textContent='Tambah Pelaku Baru'; document.getElementById('actor-input-name').value=''; document.getElementById('actor-pos-wrapper').classList.remove('hidden'); const c=getActiveChannel(); document.getElementById('actor-input-pos').innerHTML='<option value="0">Di Awal</option>'+c.actors.map((a,i)=>`<option value="${i+1}" ${i===c.actors.length-1?'selected':''}>Setelah ${a.name}</option>`).join(''); document.getElementById('actor-editor-form').classList.remove('hidden');}
+    function openEditActorForm(i){const c=getActiveChannel(),a=c.actors[i]; editingActorIndex=i; document.getElementById('actor-form-title').textContent=`Edit Pelaku #${i+1}`; document.getElementById('actor-input-name').value=a.name; document.getElementById('actor-input-role').value=a.role; document.getElementById('actor-pos-wrapper').classList.add('hidden'); document.getElementById('actor-editor-form').classList.remove('hidden');}
+    function closeActorForm(){editingActorIndex=null; document.getElementById('actor-editor-form').classList.add('hidden');}
+    function saveActorForm(){const c=getActiveChannel(),n=document.getElementById('actor-input-name').value.trim(),r=document.getElementById('actor-input-role').value; if(!n)return; if(editingActorIndex!==null) c.actors[editingActorIndex]={name:n,role:r}; else{const p=parseInt(document.getElementById('actor-input-pos').value,10)||c.actors.length; c.actors.splice(p,0,{name:n,role:r});} closeActorForm(); saveState(); renderChannels(); updateKPIs(); showToast(`Pelaku "${n}" disimpan!`);}
+    function moveActor(i,d){const c=getActiveChannel(),t=i+d; if(t<0||t>=c.actors.length)return; [c.actors[i],c.actors[t]]=[c.actors[t],c.actors[i]]; saveState(); renderChannels();}
+    function deleteActor(i){const c=getActiveChannel(); if(c.actors.length<=1)return; c.actors.splice(i,1); saveState(); renderChannels(); updateKPIs();}
+    function updateChannel(id,f,v){const c=state.channels.find(x=>x.id===id); if(c){c[f]=parseFloat(v)||0; saveState(); renderChannels(); updateKPIs(); updateCharts();}}
+    function exportChannelsCSV(){const csv='Saluran,Pelaku,Pf,Pr,MP,FS(%),Losses(%)\n'+state.channels.map(c=>`"${c.name}",${c.actors.length},${c.pf},${c.pr},${c.pr-c.pf},${((c.pf/c.pr)*100).toFixed(2)},${c.lossesPct}`).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='Komparasi_Saluran.csv'; a.click();}
+
+    // 3. FSCN
+    function renderFSCN(){
+      const cats=['Semua','B. Sasaran','C. Struktur','D. Manajemen','E. Sumber Daya','F. Proses Bisnis'];
+      document.getElementById('fscn-filter-tabs').innerHTML=cats.map(c=>`<button onclick="currentFscnCat='${c}'; renderFSCN();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${currentFscnCat===c?'bg-unud-blue text-white':'bg-slate-100 dark:bg-slate-800'}">${c}</button>`).join('');
+      const list=currentFscnCat==='Semua'?FSCN_QUESTIONS:FSCN_QUESTIONS.filter(q=>q.cat===currentFscnCat);
+      document.getElementById('fscn-questions-container').innerHTML=list.map(q=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border"><span class="text-[11px] font-bold text-blue-700 dark:text-blue-400">${q.id} • ${q.cat}</span><p class="text-xs font-medium mt-1 mb-2">${q.text}</p><input type="text" placeholder="Catatan jawaban..." class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border"/></div>`).join('');
+      document.getElementById('fscn-count').textContent=state.fscnResponses.length;
+      document.getElementById('fscn-saved-list').innerHTML=state.fscnResponses.length?state.fscnResponses.map((r,i)=>`<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border"><span><strong>${r.nama}</strong> • ${r.peran} • ${r.saluran} (${r.tgl})</span><button onclick="state.fscnResponses.splice(${i},1); saveState(); renderFSCN(); updateKPIs();" class="text-rose-500">Hapus</button></div>`).join(''):'Belum ada responden.';
+    }
+    function saveFscnRespondent(){const n=document.getElementById('fscn-nama').value.trim(); if(!n)return; state.fscnResponses.push({nama:n,peran:document.getElementById('fscn-peran').value,saluran:document.getElementById('fscn-saluran').value,tgl:document.getElementById('fscn-tgl').value||new Date().toISOString().slice(0,10)}); document.getElementById('fscn-nama').value=''; saveState(); renderFSCN(); updateKPIs(); showToast(`Responden ${n} disimpan!`);}
+    function exportFscnCSV(){const csv='Nama,Peran,Saluran,Tanggal\n'+state.fscnResponses.map(r=>`"${r.nama}","${r.peran}","${r.saluran}","${r.tgl}"`).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='Responden_FSCN.csv'; a.click();}
+
+    // 4. Efficiency & Losses
+    function renderEfficiencyCosts(){
+      document.getElementById('eff-pf').value=state.efficiency.pf; document.getElementById('eff-pr').value=state.efficiency.pr; document.getElementById('eff-vol').value=state.efficiency.vol;
+      document.getElementById('eff-costs-grid').innerHTML=Object.entries(state.efficiency.costs).map(([k,v])=>`<div><label class="block text-[10px] font-semibold text-slate-500 mb-1 truncate">${k}</label><input type="number" value="${v}" oninput="state.efficiency.costs['${k}']=parseFloat(this.value)||0; calculateEfficiency();" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border"/></div>`).join('');
+      calculateEfficiency();
+    }
+    function calculateEfficiency(){
+      const pf=parseFloat(document.getElementById('eff-pf').value)||0, pr=parseFloat(document.getElementById('eff-pr').value)||0;
+      state.efficiency.pf=pf; state.efficiency.pr=pr;
+      const mp=pr-pf, fs=pr>0?(pf/pr)*100:0, ci=Object.values(state.efficiency.costs).reduce((a,b)=>a+b,0), li=mp-ci, lc=ci>0?li/ci:0;
+      document.getElementById('res-mp').textContent=`${rp(mp)}/kg`; document.getElementById('res-fs').textContent=`${fs.toFixed(2)}%`;
+      const b=document.getElementById('res-fs-badge'); b.textContent=fs>=50?'Efisien (≥50%)':'Belum'; b.className=`px-2 py-0.5 rounded-full text-[10px] font-bold ${fs>=50?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}`;
+      document.getElementById('res-lici-detail').textContent=`Ci: ${rp(ci)} | Li: ${rp(li)}`; document.getElementById('res-lici-ratio').textContent=`Li/Ci = ${lc.toFixed(2)}`;
+      saveState(); updateKPIs(); updateSensitivity();
+    }
+    function renderLosses(){
+      document.getElementById('losses-tbody').innerHTML=state.losses.map((l,i)=>`<tr><td class="p-2"><input value="${l.stage}" onchange="state.losses[${i}].stage=this.value; saveState();" class="w-full px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2"><input type="number" value="${l.start}" onchange="state.losses[${i}].start=parseFloat(this.value)||0; saveState(); renderLosses();" class="w-20 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2"><input type="number" value="${l.physical}" onchange="state.losses[${i}].physical=parseFloat(this.value)||0; saveState(); renderLosses();" class="w-16 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2"><input type="number" value="${l.quality}" onchange="state.losses[${i}].quality=parseFloat(this.value)||0; saveState(); renderLosses();" class="w-16 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 font-bold text-rose-600">${(l.start>0?((l.physical+l.quality)/l.start)*100:0).toFixed(2)}%</td><td class="p-2"><input value="${l.cause}" onchange="state.losses[${i}].cause=this.value; saveState();" class="w-full px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 text-center"><button onclick="state.losses.splice(${i},1); saveState(); renderLosses();" class="text-rose-500">Hapus</button></td></tr>`).join('');
+    }
+    function addLossRow(){state.losses.push({stage:'Tahap Baru',start:500,physical:5,quality:10,cause:'Penanganan manual'}); saveState(); renderLosses();}
+
+    // 5. [BARU] BEP Calculator
+    function calculateBEP(){
+      const F=parseFloat(document.getElementById('bep-fixed')?.value)||0;
+      const V=parseFloat(document.getElementById('bep-var')?.value)||0;
+      const P=parseFloat(document.getElementById('bep-price')?.value)||0;
+      const Q=parseFloat(document.getElementById('bep-vol')?.value)||1;
+      const bepUnit = P>V ? F/(P-V) : 0;
+      const bepPrice = Q>0 ? (F/Q)+V : 0;
+      document.getElementById('res-bep-unit').textContent = `${Math.ceil(bepUnit).toLocaleString('id-ID')} kg`;
+      document.getElementById('res-bep-price').textContent = `${rp(bepPrice)}/kg`;
+      const ok = Q >= bepUnit && P > V;
+      const box = document.getElementById('bep-status-box');
+      box.textContent = ok ? `Aman: Target ${Q.toLocaleString('id-ID')} kg berada di atas BEP (${Math.ceil(bepUnit).toLocaleString('id-ID')} kg).` : `Waspada Rugi: Volume atau harga jual di bawah titik impas!`;
+      box.className = `p-3 rounded-xl text-xs font-semibold ${ok?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}`;
+      const ctx = document.getElementById('bepChart');
+      if(ctx){
+        const maxQ = Math.max(Q*1.5, bepUnit*1.6, 500), steps = [0, 0.25, 0.5, 0.75, 1].map(s=>Math.round(maxQ*s));
+        if(charts.bep) charts.bep.destroy();
+        charts.bep = new Chart(ctx, { type:'line', data:{ labels:steps.map(x=>x+' kg'), datasets:[
+          {label:'Total Pendapatan', data:steps.map(x=>x*P), borderColor:'#10b981', tension:0.1},
+          {label:'Total Biaya', data:steps.map(x=>F+x*V), borderColor:'#f43f5e', tension:0.1}
+        ]}, options:{responsive:true, maintainAspectRatio:false}});
+      }
+    }
+
+    // 6. Sensitivity
+    function resetSensitivity(){document.getElementById('sens-pr-slider').value=0; document.getElementById('sens-cost-slider').value=0; document.getElementById('sens-loss-slider').value=0; updateSensitivity();}
+    function updateSensitivity(){
+      const prD=parseFloat(document.getElementById('sens-pr-slider')?.value)||0, cD=parseFloat(document.getElementById('sens-cost-slider')?.value)||0, lD=parseFloat(document.getElementById('sens-loss-slider')?.value)||0;
+      document.getElementById('sens-pr-label').textContent=`${prD>=0?'+':''}${prD}%`; document.getElementById('sens-cost-label').textContent=`${cD>=0?'+':''}${rp(cD)}/kg`; document.getElementById('sens-loss-label').textContent=`${lD>=0?'+':''}${lD}%`;
+      const pf=state.efficiency.pf, pr0=state.efficiency.pr, ci0=Object.values(state.efficiency.costs).reduce((a,b)=>a+b,0);
+      const mp0=pr0-pf, fs0=pr0>0?(pf/pr0)*100:0, lc0=ci0>0?(mp0-ci0)/ci0:0;
+      const pr1=pr0*(1+prD/100), ci1=Math.max(100,ci0+cD+(pr0*Math.max(0,lD)/100)), mp1=pr1-pf, fs1=pr1>0?(pf/pr1)*100:0, lc1=ci1>0?(mp1-ci1)/ci1:0;
+      document.getElementById('sens-res-mp').textContent=`${rp(mp0)} → ${rp(mp1)}`; document.getElementById('sens-res-fs').textContent=`${fs0.toFixed(1)}% → ${fs1.toFixed(1)}%`; document.getElementById('sens-res-lc').textContent=`${lc0.toFixed(2)} → ${lc1.toFixed(2)}`;
+      const b=document.getElementById('sens-fs-badge'); b.textContent=fs1>=50?'Efisien':'Tidak Efisien'; b.className=`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${fs1>=50?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}`;
+      const ctx=document.getElementById('sensitivityChart'); if(ctx){ if(charts.sens) charts.sens.destroy(); charts.sens=new Chart(ctx,{type:'bar',data:{labels:["FS (%)","L/C (×10)"],datasets:[{label:'Sebelum',data:[Number(fs0.toFixed(1)),Number((lc0*10).toFixed(1))],backgroundColor:'#94a3b8',borderRadius:6},{label:'Sesudah',data:[Number(fs1.toFixed(1)),Number((lc1*10).toFixed(1))],backgroundColor:fs1>=50?'#10b981':'#f43f5e',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}}); }
+    }
+
+    // 7. AHP (n=5, RI=1.12)
+    function computeAHP(){
+      const m=state.ahpMatrix,n=5,cs=[0,0,0,0,0],w=[0,0,0,0,0];
+      for(let j=0;j<n;j++) for(let i=0;i<n;i++) cs[j]+=m[i][j];
+      for(let i=0;i<n;i++){let s=0; for(let j=0;j<n;j++) s+=m[i][j]/cs[j]; w[i]=s/n;}
+      let lm=0; for(let i=0;i<n;i++){let aw=0; for(let j=0;j<n;j++) aw+=m[i][j]*w[j]; lm+=aw/w[i];} lm/=n;
+      const ci=(lm-n)/(n-1), cr=Math.max(0,ci/1.12); return {weights:w,lambdaMax:lm,ci,cr};
+    }
+    function renderAHP(){
+      const r=computeAHP();
+      document.getElementById('ahp-matrix-tbody').innerHTML=AHP_LABELS.map((l,i)=>`<tr><td class="p-2 font-bold">${l}</td>${[0,1,2,3,4].map(j=>i===j?'<td class="p-2 text-center font-bold text-slate-400">1</td>':i<j?`<td class="p-1 text-center"><input type="number" step="0.5" min="0.11" max="9" value="${Number(state.ahpMatrix[i][j].toFixed(2))}" onchange="updateAHP(${i},${j},this.value)" class="w-14 px-1 py-1 text-center rounded bg-slate-50 dark:bg-slate-800 border"/></td>`:`<td class="p-2 text-center text-slate-500">${state.ahpMatrix[i][j].toFixed(2)}</td>`).join('')}<td class="p-2 text-center font-extrabold bg-blue-50 dark:bg-blue-900/20 text-blue-700">${(r.weights[i]*100).toFixed(1)}%</td></tr>`).join('');
+      document.getElementById('ahp-lambda').textContent=r.lambdaMax.toFixed(3); document.getElementById('ahp-ci').textContent=r.ci.toFixed(3); document.getElementById('ahp-cr').textContent=r.cr.toFixed(3);
+      const ok=r.cr<=0.10, b=document.getElementById('ahp-cr-badge'); b.textContent=`CR = ${r.cr.toFixed(3)} (${ok?'Konsisten':'Revisi'})`; b.className=`px-3 py-1.5 rounded-xl text-xs font-bold ${ok?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}`;
+    }
+    function updateAHP(i,j,v){const val=Math.max(0.11,Math.min(9,parseFloat(v)||1)); state.ahpMatrix[i][j]=val; state.ahpMatrix[j][i]=1/val; saveState(); renderAHP(); updateCharts();}
+
+    // 8. [BARU] Risk Register
+    function renderRisks(){
+      document.getElementById('risk-tbody').innerHTML=state.risks.map((r,i)=>{
+        const score=r.p*r.d, lvl=score>=15?'Tinggi':score>=8?'Sedang':'Rendah', cls=score>=15?'bg-rose-100 text-rose-700':score>=8?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700';
+        return `<tr><td class="p-2"><input value="${r.name}" onchange="state.risks[${i}].name=this.value; saveState();" class="w-full px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 text-center"><input type="number" min="1" max="5" value="${r.p}" onchange="state.risks[${i}].p=Math.max(1,Math.min(5,+this.value||1)); saveState(); renderRisks();" class="w-12 text-center px-1 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 text-center"><input type="number" min="1" max="5" value="${r.d}" onchange="state.risks[${i}].d=Math.max(1,Math.min(5,+this.value||1)); saveState(); renderRisks();" class="w-12 text-center px-1 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 text-center font-extrabold">${score}</td><td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${lvl}</span></td><td class="p-2"><input value="${r.mitigation}" onchange="state.risks[${i}].mitigation=this.value; saveState();" class="w-full px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 text-center"><button onclick="state.risks.splice(${i},1); saveState(); renderRisks();" class="text-rose-500">Hapus</button></td></tr>`;
+      }).join('');
+    }
+    function addRiskRow(){state.risks.push({name:'Risiko Baru',p:3,d:3,mitigation:'Rencana mitigasi'}); saveState(); renderRisks();}
+
+    // 9. [BARU] Galeri Dokumentasi & GPS
+    function fetchCurrentGPS(){
+      if(!navigator.geolocation){showToast('GPS tidak didukung browser.','error'); return;}
+      navigator.geolocation.getCurrentPosition(pos=>{ document.getElementById('gal-gps').value=`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; showToast('Koordinat GPS diambil!'); }, ()=>showToast('Gagal mengambil lokasi GPS.','error'));
+    }
+    function handleGalleryUpload(e){
+      const f=e.target.files[0]; if(!f) return;
+      const reader=new FileReader();
+      reader.onload=ev=>{
+        state.gallery.unshift({ id:'img_'+Date.now(), caption:document.getElementById('gal-caption').value.trim()||'Dokumentasi Lapangan', gps:document.getElementById('gal-gps').value.trim()||'PPN Pengambengan', channel:document.getElementById('gal-channel').value, date:new Date().toLocaleDateString('id-ID'), dataUrl:ev.target.result });
+        document.getElementById('gal-caption').value=''; saveState(); renderGallery(); showToast('Foto dokumentasi disimpan!');
+      };
+      reader.readAsDataURL(f); e.target.value='';
+    }
+    function renderGallery(){
+      const g=document.getElementById('gallery-grid');
+      g.innerHTML=state.gallery.length?state.gallery.map((p,i)=>`<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60"><img src="${p.dataUrl}" class="w-full h-44 object-cover"/><div class="p-3 text-xs space-y-1"><div class="flex justify-between items-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">${p.channel}</span><span class="text-[10px] text-slate-400">${p.date}</span></div><p class="font-bold">${p.caption}</p><p class="text-[11px] text-slate-500">📍 ${p.gps}</p><button onclick="state.gallery.splice(${i},1); saveState(); renderGallery();" class="text-rose-500 text-[11px] font-semibold mt-1">Hapus</button></div></div>`).join(''):'<p class="text-xs text-slate-400 col-span-full text-center py-6">Belum ada foto dokumentasi lapangan.</p>';
+    }
+
+    // 10. [BARU] Catatan Cepat / Notes
+    function saveNote(){
+      const title=document.getElementById('note-input-title').value.trim(), body=document.getElementById('note-input-body').value.trim(), tag=document.getElementById('note-input-tag').value;
+      if(!title&&!body){showToast('Isi judul atau catatan dulu.','error'); return;}
+      if(editingNoteId){
+        const n=state.notes.find(x=>x.id===editingNoteId);
+        if(n){n.title=title||'Tanpa Judul'; n.body=body; n.tag=tag;}
+        cancelEditNote();
+      } else {
+        state.notes.unshift({id:'n_'+Date.now(), title:title||'Catatan Baru', tag, body, pinned:false, date:new Date().toLocaleDateString('id-ID')});
+      }
+      document.getElementById('note-input-title').value=''; document.getElementById('note-input-body').value='';
+      saveState(); renderNotes(); updateKPIs(); showToast('Catatan tersimpan!');
+    }
+    function editNote(id){
+      const n=state.notes.find(x=>x.id===id); if(!n) return;
+      editingNoteId=id;
+      document.getElementById('note-input-title').value=n.title;
+      document.getElementById('note-input-body').value=n.body;
+      document.getElementById('note-input-tag').value=n.tag;
+      document.getElementById('note-save-label').textContent='Update Catatan';
+      document.getElementById('note-cancel-edit').classList.remove('hidden');
+    }
+    function cancelEditNote(){
+      editingNoteId=null;
+      document.getElementById('note-input-title').value=''; document.getElementById('note-input-body').value='';
+      document.getElementById('note-save-label').textContent='Simpan Catatan';
+      document.getElementById('note-cancel-edit').classList.add('hidden');
+    }
+    function togglePinNote(id){const n=state.notes.find(x=>x.id===id); if(n){n.pinned=!n.pinned; saveState(); renderNotes();}}
+    function deleteNote(id){state.notes=state.notes.filter(x=>x.id!==id); saveState(); renderNotes(); updateKPIs();}
+    function renderNotes(){
+      const q=(document.getElementById('note-search')?.value||'').toLowerCase(), tag=document.getElementById('note-filter')?.value||'Semua';
+      const list=state.notes.filter(n=>(tag==='Semua'||n.tag===tag)&&(n.title.toLowerCase().includes(q)||n.body.toLowerCase().includes(q))).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+      document.getElementById('notes-grid').innerHTML=list.length?list.map(n=>`<div class="p-4 rounded-2xl border ${n.pinned?'border-amber-400 bg-amber-50/40 dark:bg-amber-950/20':'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50'} flex flex-col justify-between gap-3"><div><div class="flex justify-between items-center mb-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${NOTE_TAG_COLORS[n.tag]||''}">${n.tag}</span><div class="flex gap-1"><button onclick="togglePinNote('${n.id}')" class="p-1 ${n.pinned?'text-amber-500':'text-slate-400'}" title="Pin"><i data-lucide="pin" class="w-3.5 h-3.5"></i></button><button onclick="editNote('${n.id}')" class="p-1 text-blue-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button onclick="deleteNote('${n.id}')" class="p-1 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div><h4 class="font-bold text-sm mb-1">${n.title}</h4><p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${n.body}</p></div><span class="text-[10px] text-slate-400">${n.date}</span></div>`).join(''):'<p class="text-xs text-slate-400 col-span-full text-center py-6">Tidak ada catatan yang cocok.</p>';
+      lucide.createIcons();
+    }
+
+    // 11. [BARU] Kalender & Pengingat Jadwal
+    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    function changeCalendarMonth(d){ calMonth+=d; if(calMonth<0){calMonth=11;calYear--;} if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+    function selectCalendarDate(iso){ document.getElementById('ev-date').value=iso; document.getElementById('ev-title').focus(); showToast(`Tanggal dipilih: ${iso}`,'info'); }
+    function addCalendarEvent(){
+      const title=document.getElementById('ev-title').value.trim(), date=document.getElementById('ev-date').value, time=document.getElementById('ev-time').value||'09:00', cat=document.getElementById('ev-cat').value, desc=document.getElementById('ev-desc').value.trim();
+      if(!title||!date){showToast('Judul & tanggal wajib diisi.','error'); return;}
+      state.calendarEvents.push({id:'ev_'+Date.now(), title, date, time, cat, desc, done:false});
+      document.getElementById('ev-title').value=''; document.getElementById('ev-desc').value='';
+      saveState(); renderCalendar(); checkTodayReminders(); updateKPIs(); showToast(`Pengingat "${title}" ditambahkan!`);
+    }
+    function toggleEventDone(id){const e=state.calendarEvents.find(x=>x.id===id); if(e){e.done=!e.done; saveState(); renderCalendar(); checkTodayReminders(); updateKPIs();}}
+    function deleteEvent(id){state.calendarEvents=state.calendarEvents.filter(x=>x.id!==id); saveState(); renderCalendar(); checkTodayReminders(); updateKPIs();}
+    function importResearchSchedule(){
+      const preset = [
+        {title:'Survei Pendahuluan & Perizinan PPN',date:'2027-01-04',time:'08:00',cat:'Lapangan',desc:'Tabel 3.1 Minggu 1–2 Jan 2027'},
+        {title:'Pengumpulan Data Lapangan (FSCN)',date:'2027-01-12',time:'07:30',cat:'Lapangan',desc:'Wawancara snowball sampling di PPN Pengambengan'},
+        {title:'Analisis Data FSCN & Efisiensi',date:'2027-01-25',time:'10:00',cat:'Deadline',desc:'Olahan MP, FS ≥ 50%, Li/Ci, dan Fish Losses'},
+        {title:'Penyebaran Kuesioner AHP (6 Ahli)',date:'2027-02-02',time:'09:00',cat:'Lapangan',desc:'Pengisian matriks berpasangan 5 kriteria'},
+        {title:'Penyusunan Laporan Bab IV & V',date:'2027-02-15',time:'13:00',cat:'Deadline',desc:'Draft lengkap siap bimbingan'}
+      ];
+      let added=0;
+      preset.forEach(p=>{ if(!state.calendarEvents.some(e=>e.title===p.title)){ state.calendarEvents.push({id:'imp_'+Date.now()+'_'+added, ...p, done:false}); added++; } });
+      calYear=2027; calMonth=0; saveState(); renderCalendar(); updateKPIs();
+      showToast(added?`${added} jadwal Jan–Feb 2027 diimpor!`:'Jadwal Jan–Feb 2027 sudah ada.');
+    }
+    function requestNotificationPermission(){
+      if(!('Notification' in window)){showToast('Browser tidak mendukung Notification API.','error'); return;}
+      Notification.requestPermission().then(p=>{ showToast(p==='granted'?'Notifikasi browser aktif!':'Izin notifikasi ditolak.','info'); if(p==='granted') checkTodayReminders(true); });
+    }
+    function checkTodayReminders(triggerBrowser=false){
+      const today=new Date().toISOString().slice(0,10);
+      const todays=state.calendarEvents.filter(e=>e.date===today&&!e.done);
+      const banner=document.getElementById('today-reminder-banner'), badge=document.getElementById('sidebar-cal-badge');
+      if(todays.length){
+        banner.classList.remove('hidden');
+        document.getElementById('today-reminder-text').textContent=`Ada ${todays.length} pengingat hari ini (${today}): ${todays[0].title} (${todays[0].time})`;
+        badge.textContent=todays.length; badge.classList.remove('hidden');
+        if(triggerBrowser && 'Notification' in window && Notification.permission==='granted'){
+          new Notification('Pengingat Skripsi Lemuru SCM', { body: `${todays[0].title} — pukul ${todays[0].time}` });
+        }
+      } else { banner.classList.add('hidden'); badge.classList.add('hidden'); }
+    }
+    function renderCalendar(){
+      document.getElementById('cal-month-title').textContent=`${MONTH_NAMES[calMonth]} ${calYear}`;
+      const firstDay=new Date(calYear,calMonth,1).getDay(), daysInMonth=new Date(calYear,calMonth+1,0).getDate(), todayIso=new Date().toISOString().slice(0,10);
+      let html='';
+      for(let i=0;i<firstDay;i++) html+='<div class="h-14 sm:h-16 rounded-xl bg-slate-50/50 dark:bg-slate-800/20"></div>';
+      for(let d=1;d<=daysInMonth;d++){
+        const iso=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const evs=state.calendarEvents.filter(e=>e.date===iso);
+        const isToday=iso===todayIso;
+        html+=`<button onclick="selectCalendarDate('${iso}')" class="h-14 sm:h-16 p-1.5 rounded-xl border ${isToday?'border-unud-blue bg-blue-50 dark:bg-blue-900/30 font-extrabold':'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} flex flex-col items-start justify-between hover:border-blue-400 transition-colors"><span class="text-xs">${d}</span><div class="flex flex-wrap gap-0.5">${evs.map(e=>`<span class="w-2 h-2 rounded-full ${e.done?'bg-slate-300':'bg-rose-500'}" title="${e.title}"></span>`).join('')}</div></button>`;
+      }
+      document.getElementById('cal-days-grid').innerHTML=html;
+      const upcoming=[...state.calendarEvents].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      document.getElementById('cal-upcoming-count').textContent=upcoming.filter(e=>!e.done).length;
+      document.getElementById('cal-upcoming-list').innerHTML=upcoming.length?upcoming.map(e=>`<div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 ${e.done?'opacity-60':''} bg-slate-50 dark:bg-slate-800/60 flex justify-between gap-2"><div><label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" ${e.done?'checked':''} onchange="toggleEventDone('${e.id}')" class="mt-0.5"/><div><p class="font-bold ${e.done?'line-through':''}">${e.title}</p><p class="text-[10px] text-slate-500">${e.date} • ${e.time} • ${e.cat}</p></div></label></div><button onclick="deleteEvent('${e.id}')" class="text-rose-500 shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div>`).join(''):'<p class="text-slate-400">Belum ada jadwal pengingat.</p>';
+      lucide.createIcons();
+    }
+
+    // 12–16. Timeline, Bimbingan, Coding, Bab IV/PPT, Letters
+    function renderTimeline(){
+      let t=0,d=0;
+      document.getElementById('timeline-tbody').innerHTML=state.timeline.map((r,ri)=>`<tr><td class="p-3 font-medium">${r.label}</td>${r.weeks.map((w,wi)=>{t++;if(w)d++;return `<td class="p-2 text-center ${wi===0||wi===4?'border-l':''}"><button onclick="state.timeline[${ri}].weeks[${wi}]=!state.timeline[${ri}].weeks[${wi}]; saveState(); renderTimeline();" class="w-7 h-7 rounded-lg ${w?'bg-unud-blue text-white':'bg-slate-100 dark:bg-slate-800'}">${w?'✓':''}</button></td>`;}).join('')}</tr>`).join('');
+      const pct=t?Math.round((d/t)*100):0; document.getElementById('timeline-progress-text').textContent=`${pct}%`; document.getElementById('timeline-progress-bar').style.width=`${pct}%`;
+    }
+    function renderBimbingan(){
+      const bc=state.bimbinganLogs.length, sc=state.seminarLogs.length, sempro=state.seminarLogs.filter(s=>s.type==='Sempro').length, semhas=state.seminarLogs.filter(s=>s.type==='Semhas').length;
+      document.getElementById('bimbingan-pct-text').textContent=`${bc}/12`; document.getElementById('bimbingan-pct-bar').style.width=`${Math.min(100,(bc/12)*100)}%`;
+      document.getElementById('seminar-pct-text').textContent=`${sc}/10`; document.getElementById('seminar-pct-bar').style.width=`${Math.min(100,(sc/10)*100)}%`;
+      document.getElementById('seminar-detail-text').textContent=`Sempro: ${sempro}/5 • Semhas: ${semhas}/5`;
+      document.getElementById('bimbingan-tbody').innerHTML=state.bimbinganLogs.map((l,i)=>`<tr><td class="p-2"><input type="date" value="${l.date}" onchange="state.bimbinganLogs[${i}].date=this.value; saveState();" class="px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2"><select onchange="state.bimbinganLogs[${i}].pembimbing=this.value; saveState();" class="px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"><option ${l.pembimbing.includes('Darya')?'selected':''}>I Wayan Darya Kartika, S.Pi., M.Si.</option><option ${l.pembimbing.includes('Andy')?'selected':''}>Andy Rasyadi, S.Pi., M.Si.</option></select></td><td class="p-2"><input value="${l.note}" onchange="state.bimbinganLogs[${i}].note=this.value; saveState();" class="w-full px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2"><select onchange="state.bimbinganLogs[${i}].status=this.value; saveState();" class="px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"><option ${l.status==='Revisi'?'selected':''}>Revisi</option><option ${l.status==='ACC'?'selected':''}>ACC</option></select></td><td class="p-2 text-center"><button onclick="state.bimbinganLogs.splice(${i},1); saveState(); renderBimbingan(); updateKPIs();" class="text-rose-500">Hapus</button></td></tr>`).join('');
+      document.getElementById('seminar-tbody').innerHTML=state.seminarLogs.map((s,i)=>`<tr><td class="p-2"><input type="date" value="${s.date}" onchange="state.seminarLogs[${i}].date=this.value; saveState();" class="px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2"><select onchange="state.seminarLogs[${i}].type=this.value; saveState(); renderBimbingan();" class="px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"><option ${s.type==='Sempro'?'selected':''}>Sempro</option><option ${s.type==='Semhas'?'selected':''}>Semhas</option></select></td><td class="p-2"><input value="${s.title}" onchange="state.seminarLogs[${i}].title=this.value; saveState();" class="w-full px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border"/></td><td class="p-2 text-center"><button onclick="state.seminarLogs.splice(${i},1); saveState(); renderBimbingan(); updateKPIs();" class="text-rose-500">Hapus</button></td></tr>`).join('');
+    }
+    function addBimbinganLog(){state.bimbinganLogs.push({date:new Date().toISOString().slice(0,10),pembimbing:'I Wayan Darya Kartika, S.Pi., M.Si.',note:'Bimbingan progres',status:'Revisi'}); saveState(); renderBimbingan(); updateKPIs();}
+    function addSeminarLog(){state.seminarLogs.push({date:new Date().toISOString().slice(0,10),type:'Semhas',title:'Seminar Hasil FKP'}); saveState(); renderBimbingan(); updateKPIs();}
+
+    function renderCoding(){
+      document.getElementById('coding-theme-buttons').innerHTML=CODING_THEMES.map(t=>`<button onclick="addCodingEntry('${t}')" class="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 text-xs font-bold">+ ${t}</button>`).join('');
+      document.getElementById('coding-count').textContent=state.codingEntries.length;
+      document.getElementById('coding-list').innerHTML=state.codingEntries.map((c,i)=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border flex justify-between gap-2"><div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 mr-2">${c.theme}</span><strong>${c.speaker}</strong><p class="mt-1 italic">"${c.text}"</p></div><button onclick="state.codingEntries.splice(${i},1); saveState(); renderCoding();" class="text-rose-500 shrink-0">Hapus</button></div>`).join('');
+      const ctx=document.getElementById('codingChart'); if(ctx){ if(charts.coding) charts.coding.destroy(); charts.coding=new Chart(ctx,{type:'bar',data:{labels:CODING_THEMES,datasets:[{label:'Frekuensi',data:CODING_THEMES.map(t=>state.codingEntries.filter(e=>e.theme===t).length),backgroundColor:'#1d4ed8',borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{stepSize:1}}}}}); }
+    }
+    function addCodingEntry(t){const txt=document.getElementById('coding-text').value.trim(), sp=document.getElementById('coding-speaker').value.trim()||'Responden'; if(!txt)return; state.codingEntries.unshift({speaker:sp,theme:t,text:txt}); document.getElementById('coding-text').value=''; saveState(); renderCoding(); showToast(`Ditandai: ${t}`);}
+
+    function generateBab4Draft(){
+      const avgFs=state.channels.reduce((a,c)=>a+(c.pf/c.pr)*100,0)/state.channels.length, avgLoss=state.channels.reduce((a,c)=>a+c.lossesPct,0)/state.channels.length, best=[...state.channels].sort((a,b)=>(b.pf/b.pr)-(a.pf/a.pr))[0], ahp=computeAHP();
+      document.getElementById('bab4-output').innerHTML=`<h4 class="text-center font-bold uppercase">BAB IV<br/>HASIL DAN PEMBAHASAN</h4><p class="font-bold">4.1 Efisiensi Pemasaran dan <em>Fish Losses</em></p><p>Berdasarkan analisis ${state.channels.length} saluran distribusi ikan lemuru di PPN Pengambengan, rata-rata <em>Farmer's Share</em> sebesar <strong>${avgFs.toFixed(2)}%</strong> dan rata-rata <em>fish losses</em> <strong>${avgLoss.toFixed(2)}%</strong>. Saluran paling efisien adalah <strong>${best.name}</strong> (FS <strong>${((best.pf/best.pr)*100).toFixed(2)}%</strong>).</p><p class="font-bold">4.2 Prioritas Strategi AHP</p><p>Dengan 5 kriteria (RI = 1,12), nilai CR sebesar <strong>${ahp.cr.toFixed(3)}</strong>. Prioritas utama: <strong>K1 Rantai Dingin (${(ahp.weights[0]*100).toFixed(1)}%)</strong>.</p>`;
+    }
+    function buildSlidesData(){
+      const avgFs=(state.channels.reduce((a,c)=>a+(c.pf/c.pr)*100,0)/state.channels.length).toFixed(1), best=[...state.channels].sort((a,b)=>(b.pf/b.pr)-(a.pf/a.pr))[0], ahp=computeAHP();
+      return [
+        {title:'Slide 1: Judul',points:['Analisis Manajemen Rantai Pasok Ikan Lemuru (Sardinella lemuru Bleeker, 1853) di PPN Pengambengan, Bali','Aqsho Dzukrona Pringgoharyono (2313521068) — MSP, FKP Unud']},
+        {title:'Slide 2: Latar Belakang',points:['Ikan lemuru adalah komoditas unggulan PPN Pengambengan.','Masalah: mudah rusak, fluktuasi harga, & fish losses.']},
+        {title:'Slide 3: Metode',points:[`Snowball sampling (${state.fscnResponses.length} responden FSCN tercatat).`,'Efisiensi (FS ≥ 50%) & AHP 6 ahli (RI = 1,12).']},
+        {title:'Slide 4: Hasil Saluran',points:[`${state.channels.length} saluran terpetakan, rata-rata FS ${avgFs}%.`,`Terbaik: ${best.name} (FS ${((best.pf/best.pr)*100).toFixed(1)}%).`]},
+        {title:'Slide 5: Prioritas AHP',points:[`CR = ${ahp.cr.toFixed(3)}.`,`Prioritas 1: Rantai Dingin (${(ahp.weights[0]*100).toFixed(1)}%).`]},
+        {title:'Slide 6: Kesimpulan',points:['Perlu penguatan rantai dingin & transparansi harga TPI.']}
+      ];
+    }
+    function renderSlides(){ document.getElementById('ppt-slides-grid').innerHTML=buildSlidesData().map((s,i)=>`<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border space-y-2"><h4 class="font-bold text-sm text-unud-blue dark:text-blue-400">${s.title}</h4><ul class="list-disc pl-4 text-xs space-y-1">${s.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join(''); }
+    function copyAllSlides(){ copyText(buildSlidesData().map(s=>`${s.title}\n- ${s.points.join('\n- ')}`).join('\n\n'),'Semua slide disalin!'); }
+
+    function renderLetter(type){
+      const today=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+      let text='';
+      if(type==='izin'){
+        text=`Jimbaran, ${today}\n\nNomor   : .../UN14.2.13/PT.01.04/2026\nLampiran: 1 (satu) berkas Proposal Skripsi\nPerihal : Permohonan Izin Penelitian\n\nYth. Kepala Pelabuhan Perikanan Nusantara (PPN) Pengambengan\ndi Jembrana, Bali\n\nDengan hormat,\nDalam rangka penyusunan skripsi mahasiswa Program Studi Manajemen Sumberdaya Perairan, Fakultas Kelautan dan Perikanan, Universitas Udayana, kami mohon izin bagi:\n\nNama   : Aqsho Dzukrona Pringgoharyono\nNIM    : 2313521068\nJudul  : Analisis Manajemen Rantai Pasok Ikan Lemuru (Sardinella lemuru Bleeker, 1853) di PPN Pengambengan, Bali\n\nuntuk melaksanakan pengumpulan data penelitian pada bulan Januari – Februari 2027.\nAtas perhatian dan kerja samanya, kami ucapkan terima kasih.`;
+      } else if(type==='form14'){
+        text=`FORMULIR 14 — PERMOHONAN SEMINAR HASIL PENELITIAN\nFKP UNIVERSITAS UDAYANA\n\nNama        : Aqsho Dzukrona Pringgoharyono\nNIM         : 2313521068\nProdi       : Manajemen Sumberdaya Perairan\nJudul       : Analisis Manajemen Rantai Pasok Ikan Lemuru (Sardinella lemuru Bleeker, 1853) di PPN Pengambengan, Bali\nPembimbing I: I Wayan Darya Kartika, S.Pi., M.Si.\nPembimbing II: Andy Rasyadi, S.Pi., M.Si.\n\nDengan ini mengajukan permohonan pelaksanaan Seminar Hasil Penelitian.\n\nJimbaran, ${today}\nPemohon,\n\n(Aqsho Dzukrona Pringgoharyono)`;
+      } else {
+        text=`FORMULIR 23 — PERSETUJUAN & PERMOHONAN UJIAN SKRIPSI\nFKP UNIVERSITAS UDAYANA\n\nNama        : Aqsho Dzukrona Pringgoharyono\nNIM         : 2313521068\nProdi       : Manajemen Sumberdaya Perairan\nJudul       : Analisis Manajemen Rantai Pasok Ikan Lemuru (Sardinella lemuru Bleeker, 1853) di PPN Pengambengan, Bali\n\nTelah disetujui oleh Komisi Pembimbing untuk diajukan pada Ujian Skripsi.\n\nMenyetujui,\nPembimbing I                          Pembimbing II\n\n\nI Wayan Darya Kartika, S.Pi., M.Si.   Andy Rasyadi, S.Pi., M.Si.`;
+      }
+      document.getElementById('letter-output').textContent=text;
+    }
+
+    // 17–20. Pedoman, Refs, Files, QuickEntry
+    function renderPedoman(){
+      let t=0,c=0;
+      document.getElementById('pedoman-checklist-container').innerHTML=PEDOMAN_ITEMS.map(g=>`<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border space-y-2"><h4 class="font-bold text-sm">${g.group}</h4>${g.items.map(i=>{t++;const ok=!!state.pedomanChecked[i.id];if(ok)c++;return `<label class="flex items-start gap-2 text-xs cursor-pointer"><input type="checkbox" ${ok?'checked':''} onchange="state.pedomanChecked['${i.id}']=this.checked; saveState(); renderPedoman();" class="mt-0.5"/><span class="${ok?'line-through text-slate-400':''}">${i.text}</span></label>`;}).join('')}</div>`).join('');
+      document.getElementById('pedoman-progress-badge').textContent=`${t?Math.round((c/t)*100):0}%`;
+    }
+    function renderReferences(){ document.getElementById('references-list').innerHTML=state.references.map(r=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border space-y-2"><p class="text-xs">${r.bib}</p><div class="flex gap-2"><button onclick="copyText('${r.inText}','Disalin!')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-[11px] font-semibold">Copy ${r.inText}</button></div></div>`).join(''); }
+    function addNewReference(){const i=document.getElementById('ref-input-intext').value.trim(), b=document.getElementById('ref-input-bib').value.trim(); if(!i||!b)return; state.references.unshift({inText:i,bib:b}); saveState(); renderReferences();}
+    function updateWordCounter(){const t=document.getElementById('word-counter-input').value,w=t.trim()?t.trim().split(/\s+/).length:0; document.getElementById('wc-words').textContent=w; document.getElementById('wc-chars').textContent=t.length; const s=document.getElementById('wc-status'); s.textContent=w<=250?'Aman (≤250)':`+${w-250}`; s.className=`px-2 py-0.5 rounded-full text-[11px] font-bold ${w<=250?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}`;}
+    function fmtBytes(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';}
+    async function handleArchiveUpload(e){const f=e.target.files[0]; if(!f)return; const id='doc_'+Date.now(), m={id,name:f.name,size:f.size,category:document.getElementById('archive-upload-category').value,date:new Date().toLocaleDateString('id-ID')}; if(idb) await idbPut({id,blob:f,meta:m}); state.archiveMeta.unshift(m); saveState(); renderArchiveFiles(); showToast(`File "${f.name}" tersimpan!`); e.target.value='';}
+    async function downloadArchiveFile(id){const m=state.archiveMeta.find(x=>x.id===id); if(!m)return; if(idb){const r=await idbGet(id); if(r&&r.blob){const a=document.createElement('a'); a.href=URL.createObjectURL(r.blob); a.download=m.name; a.click();}}}
+    async function deleteArchiveFile(id){if(idb) await idbDel(id).catch(()=>{}); state.archiveMeta=state.archiveMeta.filter(x=>x.id!==id); saveState(); renderArchiveFiles();}
+    function renderArchiveFiles(){const tb=document.getElementById('archive-files-tbody'),q=(document.getElementById('archive-search')?.value||'').toLowerCase(),fc=document.getElementById('archive-filter-category')?.value||'Semua'; const l=state.archiveMeta.filter(f=>(fc==='Semua'||f.category===fc)&&f.name.toLowerCase().includes(q)); tb.innerHTML=l.length?l.map(f=>`<tr><td class="p-3 font-semibold">${f.name}</td><td class="p-3">${f.category}</td><td class="p-3">${fmtBytes(f.size)}</td><td class="p-3">${f.date}</td><td class="p-3 text-right space-x-1"><button onclick="downloadArchiveFile('${f.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px]">Unduh</button><button onclick="deleteArchiveFile('${f.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px]">Hapus</button></td></tr>`).join(''):'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file.</td></tr>';}
+    function renderQuickEntries(){document.getElementById('qe-list').innerHTML=state.quickEntries.map((q,i)=>`<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border flex justify-between"><span><strong>${q.kapal}</strong> • ${rp(q.pf)}/kg • ${q.berat} kg • Susut ${q.susut} kg</span><button onclick="state.quickEntries.splice(${i},1); saveState(); renderQuickEntries();" class="text-rose-500">Hapus</button></div>`).join('');}
+    function saveQuickEntry(){state.quickEntries.unshift({kapal:document.getElementById('qe-kapal').value||'Kapal',pf:+document.getElementById('qe-pf').value||0,berat:+document.getElementById('qe-berat').value||0,susut:+document.getElementById('qe-susut').value||0,note:document.getElementById('qe-note').value}); saveState(); renderQuickEntries(); showToast('Entri tersimpan lokal!');}
+
+    // KPIs & Charts
+    function updateKPIs(){
+      document.getElementById('kpi-responden').textContent=`${state.fscnResponses.length} / 10`;
+      const avgFs=state.channels.reduce((a,c)=>a+(c.pf/c.pr)*100,0)/state.channels.length, avgLoss=state.channels.reduce((a,c)=>a+c.lossesPct,0)/state.channels.length;
+      document.getElementById('kpi-fs').textContent=`${avgFs.toFixed(1)}%`;
+      document.getElementById('kpi-reminders').textContent=state.calendarEvents.filter(e=>!e.done).length;
+      document.getElementById('kpi-notes').textContent=state.notes.length;
+      document.getElementById('kpi-bimbingan').textContent=`${state.bimbinganLogs.length}/12 • ${state.seminarLogs.length}/10`;
+      document.getElementById('kpi-losses').textContent=`${avgLoss.toFixed(1)}%`;
+    }
+    function updateCharts(){
+      const dark=document.documentElement.classList.contains('dark'), tc=dark?'#cbd5e1':'#334155';
+      const labels=state.channels.map(c=>c.name), fs=state.channels.map(c=>Number(((c.pf/c.pr)*100).toFixed(1))), loss=state.channels.map(c=>c.lossesPct);
+      const c1=document.getElementById('dashboardFsChart'); if(c1){if(charts.dashFs)charts.dashFs.destroy(); charts.dashFs=new Chart(c1,{type:'bar',data:{labels,datasets:[{label:'FS (%)',data:fs,backgroundColor:fs.map(v=>v>=50?'#10b981':'#f43f5e'),borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{color:tc}},x:{ticks:{color:tc}}}}});}
+      const c2=document.getElementById('dashboardAhpChart'),ahp=computeAHP(); if(c2){if(charts.dashAhp)charts.dashAhp.destroy(); charts.dashAhp=new Chart(c2,{type:'doughnut',data:{labels:AHP_LABELS,datasets:[{data:ahp.weights.map(w=>Number((w*100).toFixed(1))),backgroundColor:['#0f2d5e','#1d4ed8','#0ea5e9','#eab308','#10b981']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:tc,boxWidth:12}}}}});}
+      const c3=document.getElementById('channelCompareChart'); if(c3){if(charts.channelCompare)charts.channelCompare.destroy(); charts.channelCompare=new Chart(c3,{type:'bar',data:{labels,datasets:[{label:'FS (%)',data:fs,backgroundColor:'#1d4ed8',borderRadius:6},{label:'Losses (%)',data:loss,backgroundColor:'#f43f5e',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}});}
+    }
+
+    // 21. Gemini AI & Simulasi Sidang
+    function setAiMode(m){
+      aiMode=m;
+      document.getElementById('ai-mode-asisten').className=`px-3 py-1 rounded-lg ${m==='asisten'?'bg-unud-blue text-white':'text-slate-600 dark:text-slate-300'}`;
+      document.getElementById('ai-mode-sidang').className=`px-3 py-1 rounded-lg ${m==='sidang'?'bg-rose-600 text-white':'text-slate-600 dark:text-slate-300'}`;
+      showToast(m==='sidang'?'Mode Simulasi Sidang Penguji I & II aktif!':'Mode Asisten Riset aktif.','info');
+    }
+    function sendQuickPrompt(t){document.getElementById('ai-prompt-input').value=t; handleAiSubmit(new Event('submit'));}
+    async function handleAiSubmit(e){
+      if(e) e.preventDefault();
+      const inp=document.getElementById('ai-prompt-input'), p=inp.value.trim(); if(!p) return;
+      const h=document.getElementById('ai-chat-history');
+      h.innerHTML+=`<div class="p-3 rounded-2xl bg-unud-blue text-white max-w-[85%] ml-auto"><p>${p}</p></div>`; inp.value='';
+      const lid='ai-'+Date.now(); h.innerHTML+=`<div id="${lid}" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 max-w-[85%]"><p class="text-slate-500 animate-pulse">Sedang berpikir...</p></div>`; h.scrollTop=h.scrollHeight;
+      const sys = aiMode==='sidang'
+        ? "Kamu adalah Penguji I & II pada ujian skripsi FKP Universitas Udayana untuk Aqsho Dzukrona Pringgoharyono (Skripsi: Manajemen Rantai Pasok Ikan Lemuru di PPN Pengambengan). Berikan pertanyaan kritis atau nilai/masukan atas jawaban mahasiswa secara konstruktif, tegas, dan akademis."
+        : "Kamu adalah asisten riset skripsi untuk Aqsho Dzukrona Pringgoharyono (FKP Unud, MSP). Topik: Manajemen Rantai Pasok Ikan Lemuru di PPN Pengambengan, Bali. Jawab ringkas, formal, dan ramah.";
+      try {
+        const apiKey="";
+        const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}],systemInstruction:{parts:[{text:sys}]}})});
+        const res=await resp.json(), txt=res?.candidates?.[0]?.content?.parts?.[0]?.text||'Belum ada respons.';
+        document.getElementById(lid).innerHTML=`<p class="font-bold mb-1">${aiMode==='sidang'?'Penguji I & II':'Asisten Gemini'}</p><p class="whitespace-pre-wrap">${txt}</p>`;
+      } catch { document.getElementById(lid).innerHTML='<p class="text-rose-500">Koneksi AI gagal.</p>'; }
+      h.scrollTop=h.scrollHeight;
+    }
+
+    function renderAll(){
+      renderChannels(); renderFSCN(); renderEfficiencyCosts(); renderLosses(); calculateBEP();
+      renderAHP(); renderRisks(); renderGallery(); renderNotes(); renderCalendar(); checkTodayReminders();
+      renderTimeline(); renderBimbingan(); renderCoding(); generateBab4Draft(); renderSlides();
+      renderLetter('izin'); renderPedoman(); renderReferences(); renderArchiveFiles(); renderQuickEntries();
+      updateKPIs(); updateWordCounter(); updateSensitivity();
+      switchTab(state.activeTab||'dashboard'); lucide.createIcons();
+    }
+
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+    window.addEventListener('load', async () => {
+      loadState(); updateNetworkBadge();
+      const ok = await initIDB();
+      const st = document.getElementById('archive-storage-status');
+      if (st) st.textContent = ok ? 'IndexedDB Aktif (Kapasitas Besar)' : 'Mode Fallback localStorage';
+      renderAll();
+    });
+  </script>
+</body>
+</html>
